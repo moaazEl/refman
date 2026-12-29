@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const appRoot=path.resolve(__dirname,'..');
-const workRoot=path.resolve(appRoot,'../../work');
+const workRoot=process.env.REFMAN_TEST_OUTPUT || path.resolve(appRoot,'../../work');
 fs.mkdirSync(workRoot,{recursive:true});
 const runRoot=fs.mkdtempSync(path.join(workRoot,'desktop-workflow-'));
 const profile=path.join(runRoot,'profile');
@@ -28,7 +28,7 @@ function stored(folder=alphaFolder){return JSON.parse(fs.readFileSync(path.join(
 async function storedUntil(predicate,label,folder=alphaFolder){await until(()=>predicate(stored(folder)),label);}
 async function check(name,run){const start=Date.now();try{await run();results.push({name,passed:true,ms:Date.now()-start});console.log(`PASS ${name}`);}catch(error){results.push({name,passed:false,error:error.message,ms:Date.now()-start});throw error;}}
 async function launch(){
-  application=await electron.launch({...(process.env.REFMAN_EXECUTABLE?{executablePath:process.env.REFMAN_EXECUTABLE,args:[]}:{args:[appRoot]}),env:{...process.env,REFMAN_USER_DATA:profile},timeout:30000});
+  application=await electron.launch({...(process.env.REFMAN_EXECUTABLE?{executablePath:process.env.REFMAN_EXECUTABLE,args:[]}:{args:[appRoot]}),env:{...process.env,REFMAN_USER_DATA:profile,REFMAN_TEST_OFFLINE_WORD:'1'},timeout:30000});
   await application.evaluate(({dialog},folder)=>{
     global.__refmanDialogCalls=[];global.__refmanNextFolder=null;
     dialog.showOpenDialog=async(_window,options)=>{global.__refmanDialogCalls.push({kind:'open',title:options?.title});return {canceled:false,filePaths:[global.__refmanNextFolder||folder]};};

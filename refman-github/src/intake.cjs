@@ -134,6 +134,7 @@ function clinicalType(url,container='') {
   const text=`${new URL(url).hostname} ${container}`.toLowerCase();
   if(text.includes('uptodate'))return 'uptodate';
   if(text.includes('emims'))return 'emims';
+  if(text.includes('mimsonline.com.au') || /\bmims online\b/.test(text))return 'mims';
   if(text.includes('amh.net')||text.includes('australian medicines handbook'))return 'amh';
   if(text.includes('bestpractice.bmj')||text.includes('bmj best practice'))return 'bmj';
   if(text.includes('statpearls'))return 'statpearls';
@@ -174,8 +175,18 @@ async function lookupDoi(doi,options) {
   const map={'journal-article':'article','book':'book','monograph':'book','book-chapter':'chapter','report':'report','dissertation':'thesis','dataset':'dataset','posted-content':'report','reference-entry':'chapter'};
   assign('type',map[record.type]||'webpage');
   if(!map[record.type])source.warnings.push(`Crossref type “${clean(record.type)}” needs a source-type review.`);
-  assign('title',plain(record.title?.[0]));assign('container',plain(record['container-title']?.[0]));
+  const mainTitle = plain(record.title?.[0]);
+  const subtitle = plain(record.subtitle?.[0]);
+  const title = mainTitle && subtitle && !mainTitle.toLowerCase().endsWith(subtitle.toLowerCase())
+    ? mainTitle + (/[?:!]$/.test(mainTitle) ? ' ' : ': ') + subtitle
+    : mainTitle;
+  assign('title',title);assign('container',plain(record['container-title']?.[0]));
   assign('authors',(record.author||[]).map(a=>a.family?{family:plain(a.family),given:plain(a.given)}:a.name?{literal:plain(a.name)}:null).filter(Boolean));
+  const editors = (record.editor || []).map(a => a.family
+    ? {family: plain(a.family), given: plain(a.given)}
+    : a.name ? {literal: plain(a.name)} : null).filter(Boolean);
+  assign('editors', editors);
+  assign('edition', clean(record['edition-number']));
   const dateRecord=record['published-print']||record.published||record['published-online']||record.issued;
   const parts=dateRecord?.['date-parts']?.[0];
   if(parts?.[0]){
@@ -198,7 +209,12 @@ function parseHtml(body,url) {
   assign('title',title,first('citation_title','dc.title','dcterms.title')?'Publisher citation metadata':ld.headline||ld.name?'Page JSON-LD':'Page title metadata');
   const authorMeta=meta.citation_author||meta['dc.creator']||meta['dcterms.creator'];
   const authorLd=[ld.author].flat().filter(Boolean);
-  const byline=authorMeta?.map(person).filter(Boolean)||authorLd.map(person).filter(Boolean);
+  const structuredNames = authorLd.filter(a => a && typeof a === 'object' && a.familyName);
+  const byline = authorMeta ? authorMeta.map(value => {
+    const label = clean(value).toLowerCase();
+    const matches = structuredNames.filter(a => [a.name, [a.givenName, a.familyName].filter(Boolean).join(' ')].some(n => n && clean(n).toLowerCase() === label));
+    return person(matches.length === 1 ? matches[0] : value);
+  }).filter(Boolean) : authorLd.map(person).filter(Boolean);
   assign('authors',byline,'Page author metadata',authorLd.length===1&&authorLd[0]?.['@type']==='Organization'?'Corporate author':'Credited author names; name parts are not inferred.');
   if(!source.authors.length) {
     const generic=first('author');if(generic)assign('authors',[person(generic)].filter(Boolean),'Page author meta tag','Generic author metadata; verify byline.');
@@ -212,8 +228,8 @@ function parseHtml(body,url) {
   let pageType=first('citation_journal_title')?'article':/ScholarlyArticle|Article|NewsArticle/.test(declaredType)?/NewsArticle/.test(declaredType)?'newspaper':'article':/Book/.test(declaredType)?'book':/Dataset/.test(declaredType)?'dataset':'webpage';
   const clinical=clinicalType(url,`${source.container} ${plain(ld.isPartOf?.name)}`);if(clinical)pageType=clinical;
   assign('type',pageType,'Page metadata and source hostname');
-  const dateCandidates=clinical&&clinical!=='cochrane'?[first('citation_date','citation_publication_date'),clean(ld.dateModified),first('article:modified_time'),clean(ld.datePublished),first('article:published_time')]:[first('citation_publication_date','citation_date','dc.date','dcterms.issued','prism.publicationdate'),clean(ld.datePublished),first('article:published_time')];
-  const date=dateCandidates.map(published).find(Boolean);
+  const dateCandidates=clinical&&clinical!=='cochrane'?[clean(ld.dateModified),first('article:modified_time'),first('citation_date','citation_publication_date'),clean(ld.datePublished),first('article:published_time')]:[first('citation_publication_date','citation_date','dc.date','dcterms.issued','prism.publicationdate'),clean(ld.datePublished),first('article:published_time')];
+  const date=dateCandidates.map(v=>published(clean(v).replace(/^(\d{4})\/(\d{2})\/(\d{2})$/, '$1-$2-$3'))).find(Boolean);
   if(date){assign('year',date.year,'Explicit page publication/update metadata',clinical?'Clinical entry date: confirm this is the last clinical content update.':'Publication date; copyright and HTTP Last-Modified are not used.');if(date.date)assign('date',date.date,'Explicit page publication/update metadata');}
   const doi=normalizeDoi(first('citation_doi','prism.doi','dc.identifier','dcterms.identifier')||clean(ld.identifier?.value||ld.identifier));
   if(doi)assign('doi',doi,'Page DOI metadata','DOI was declared by this page; registry lookup is still recommended.');

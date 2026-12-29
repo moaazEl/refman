@@ -1,67 +1,49 @@
 # Refman
 
-**Keep your research, notes and references together—and bring editable citations into Word.**
+Collect sources, keep notes and copy editable Griffith APA 7 citations into Microsoft Word on your Mac.
 
-Refman is a Mac desktop app for organising sources by assignment, taking notes, copying single or combined in-text citations, and updating editable reference lists in Microsoft Word.
+**[Download Refman 0.2.0 for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.0/Refman-0.2.0-mac-arm64.zip)** · [Release notes](https://github.com/moaazEl/refman/releases/tag/v0.2.0) · [User guide](refman-github/docs/USER-GUIDE.md)
 
-![Refman in dark mode, with a demonstration project](refman-github/images/refman-dark.png)
+![Refman in dark mode with a demonstration project](refman-github/images/refman-dark.png)
 
-## Quick-start video
+## Install or update
 
-**[Watch the 88-second captioned guide](https://github.com/moaazEl/refman/releases/download/v0.1.0/Refman-Quick-Start.mp4)** · [Read the transcript](https://github.com/moaazEl/refman/releases/download/v0.1.0/Refman-Quick-Start-Transcript.md)
+1. Check **Apple menu → About This Mac** for an Apple M-series chip. This beta supports Apple Silicon Macs only.
+2. Download the app ZIP above and double-click it. Open the extracted folder and drag **Refman.app** into **Applications**.
+3. Open Refman and choose **New project** or **Open project**. You can organise sources and copy citations without Word. Direct insertion and updates require desktop Microsoft Word for Mac.
 
-A silent visual guide covering projects, sources, notes, citations, Word updates, backups and dark mode. Uses demonstration data; pause whenever you need.
+**Already using Refman?** Save your work, back up each complete `.refman` folder and quit the app before replacing it. Your projects stay where you saved them.
 
-## Download the app
+This beta is unsigned and has not been notarised by Apple. If macOS blocks the first launch, follow [Apple’s guidance](https://support.apple.com/en-au/102445) only if you trust the download. Stop if macOS reports damage or malware.
 
-**[Download Refman 0.1.0 — friends beta](https://github.com/moaazEl/refman/releases/tag/v0.1.0)**
+## Copy a reference list
 
-1. Follow the link above and expand **Assets**.
-2. Download **Refman-0.1.0-mac-arm64.zip**. The automatic “Source code” ZIP is not the ready-to-open app.
-3. Double-click the ZIP, open its extracted folder, and drag **Refman.app** into **Applications**.
-4. Open Refman. No programming or Terminal is needed.
+1. In **Sources**, add a DOI or URL, check the details, and tick **Include** for each source you used.
+2. Open **Citations & Word**. Check the count above **Reference list** and click **Copy list**.
+3. If you ticked sources under **Multi-source citation**, Refman offers **Add and copy** for any missing entries. **Copy current list** keeps an existing list unchanged.
+4. Review any warnings, then paste into Word with **⌘V**. Choose **Keep Source Formatting** to retain italics and hanging indents.
 
-This build requires an **Apple Silicon Mac** (M1 or later). Word integration requires desktop Microsoft Word for Mac. There is no ready-made Intel Mac or Windows build yet.
+**New in 0.2.0** · Faster reference lists, search and filters, clearer selection controls, more accurate APA formatting and a font preview that follows your Word settings. [See what was tested](refman-github/docs/TESTING.md).
 
-This is an **unsigned, non-notarised beta**. macOS may block its first launch. If you trust this download, see [Apple’s opening instructions](https://support.apple.com/en-au/102445). Do not disable security protections. If macOS reports damage or malware, stop and report it.
+## Start your first assignment
 
-## What it does
+Save your question, rubric and publication years under **Project brief**. Keep potential readings, attachments and personal notes in the same project. Use **Citation preview** for parenthetical and narrative citations. You can correct details or override individual citations.
 
-- Separate projects for each essay, with your assignment brief and publication-year range.
-- DOI and URL import, metadata evidence, missing-detail warnings, and manual corrections.
-- Personal notes and PDF, screenshot, text and Word attachments.
-- Griffith APA 7 reference previews, parenthetical and narrative citations, and multiple-source citations.
-- An **Include in references** checkbox so potential sources stay out of your final list until you use them.
-- Editable Word citation insertion and reference-region updates, with a confirmation if you changed that region manually.
-- Word reference exports and an advisory citation audit.
-- Light, Dark and Follow Mac appearance.
-- Automatically updated readable text backups, a project database, attachments and saved versions.
+Try **Update references in Word** on a copy of your document. Review the destination before confirming. Check your sources against the [Griffith APA 7 guide](https://www.griffith.edu.au/library/study/referencing/apa-7) and your course instructions. The citation audit cannot establish whether a source supports a claim.
 
-## Start here
+[Watch the original 88-second captioned guide](https://github.com/moaazEl/refman/releases/download/v0.1.0/Refman-Quick-Start.mp4) · [Read the transcript](https://github.com/moaazEl/refman/releases/download/v0.1.0/Refman-Quick-Start-Transcript.md). The video shows the earlier interface.
 
-Create a project, choose its save location, enter your assignment brief, and add a DOI or URL. Review the imported information, add notes, and check **Include in references** for sources you use. Use **Citation preview** to copy citations and **Citations & Word** to prepare or update your reference list. Try Word updates in a copy of your assignment first.
+## Privacy and cost
 
-**[Read the simple user guide](refman-github/docs/USER-GUIDE.md)** · **[Full details](refman-github/README.md)** · **[What was tested](refman-github/docs/TESTING.md)**
+Refman is free to use. Projects are stored locally. Keep the whole project folder when moving computers, including attachments and earlier versions. Avoid editing the same synced project on two computers at once.
 
-## ChatGPT and cost
+DOI and web imports contact Crossref or the source website. Optional ChatGPT features send the supplied project context and source material to the service and use your own eligible account allowance. Live sign-in, summaries and corrections remain experimental. You can use the library, citations, Word tools and backups without connecting ChatGPT.
 
-Refman itself is free to use. Optional AI features are intended to use each person’s own ChatGPT subscription through the official Codex runtime, without a separate API key. Your plan allowance applies. **Live ChatGPT sign-in, summaries and corrections remain unverified and experimental.** Source organisation, notes, manual corrections, citations, Word updates and backups work without connecting ChatGPT.
+## Help and development
 
-AI requests send the supplied assignment context and source material to the service. DOI/web imports contact Crossref and the source website. Refman does not upload your project merely because you open it.
+[Report an issue](https://github.com/moaazEl/refman/issues) with the steps and error message. Keep assignments, backups, credentials and other personal information private.
 
-## Keep your work safe
-
-Keep the **whole `.refman` project folder** when backing up or moving computers. It contains the database, readable `project.txt`, original attachments and saved versions. Do not edit a shared or synced folder on two computers at once. Physical second-Mac testing is pending.
-
-Your friends start with an empty library. No personal projects, assignments or login details are included. Check citations against your assignment guidance; unusual source types may need manual overrides. The citation audit is advisory and cannot prove that a source supports a claim.
-
-## Feedback
-
-[Open an issue](https://github.com/moaazEl/refman/issues) with what you clicked, what you expected, and the error message. Remove personal information; do not upload assignments, project backups or credentials.
-
-## Developers
-
-The app source is in **refman-github/**. Use Node.js 22 or newer:
+The [app source](refman-github/) uses Node.js 22 or newer. To run it locally, use the following commands from the repository root.
 
 ```sh
 cd refman-github
@@ -70,6 +52,6 @@ npm test
 npm start
 ```
 
-Build with `npm run package`. See the [source README](refman-github/README.md) for details and [third-party notices](refman-github/THIRD-PARTY-NOTICES.md). No open-source license has been selected for the app’s own code.
+Build the Mac app with `npm run package`. See the [developer notes](refman-github/README.md) and [third-party notices](refman-github/THIRD-PARTY-NOTICES.md). No open-source licence has been selected for Refman’s own code.
 
-Refman is independent and is not affiliated with Griffith University, Microsoft, OpenAI or EndNote.
+Refman is independent of Griffith University, Microsoft, OpenAI and EndNote.

@@ -30,3 +30,43 @@
 [data-theme=dark] .inline-error{background:#422b26;color:#ffc6b1}[data-theme=dark] .evidence-edited{color:#edbe84}
 [data-theme=dark] dialog::backdrop{background:#0009}[data-theme=dark] ::-webkit-scrollbar-thumb{background:#46584b}
 [data-theme=dark] .source-empty{background:var(--white)}
+
+/* Library controls and document typography */
+.source-list-heading {align-items:center; gap:8px; padding:0 15px 9px; font-size:10px; color:var(--muted)}
+#source-filter {width:auto; max-width:70%; font-size:12px; font-weight:500; margin:0; padding:5px 8px; border-radius:6px}
+.source-row {padding:13px 14px; align-items:center}
+.source-info p {font-size:12px}
+.source-row .include-check {width:16px; height:16px; flex-shrink:0}
+.detail-tabs {gap:16px; overflow-x:auto}
+.detail-tabs button {font-size:12px; white-space:nowrap}
+.word-options {align-items:end; flex-wrap:wrap}
+.word-options select {font-size:12px}
+#apa-defaults {min-height:34px}
+.reference-controls, #inclusion-notice {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px;
+  justify-content:space-between; color:var(--ink); font-size:12px;
+}
+.reference-controls .text-button {padding:2px 0}
+#inclusion-notice {background:var(--warm); padding:10px 12px; border-radius:8px}
+#missing-selection {flex:1 1 170px; line-height:1.5; overflow-wrap:anywhere}
+#selection-dialog h2 {margin:0}
+#selection-description {line-height:1.5; margin:12px 0}
+#selection-items {max-height:35vh; overflow:auto; background:var(--warm); border-radius:8px; list-style:none; padding:8px 14px}
+#selection-items li {padding:6px 0; line-height:1.4; overflow-wrap:anywhere}
+#selection-dialog .dialog-actions {flex-wrap:wrap}
+#selection-dialog .text-button {margin-right:auto}
+#reference-preview, #bibliography-preview, #parenthetical-preview, #narrative-preview,
+#combined-output, #first-citations > div > div {
+  font-family:var(--reference-font,"Times New Roman"),serif;
+  font-size:var(--reference-size,12pt);
+  line-height:var(--reference-spacing,2);
+  overflow-wrap:anywhere;
+  letter-spacing:normal;
+}
+#bibliography-preview p {padding-left:0.5in; text-indent:-0.5in; margin:0; line-height:inherit}
+#first-citations > div {padding:8px 0}
+.citation-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+#override-italics {width:auto; vertical-align:middle}
+
+#reference-preview > div {padding-left:0.5in; text-indent:-0.5in}
+.detail-page label:has(#override-italics) {display:flex; align-items:center; gap:8px}

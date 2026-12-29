@@ -8,13 +8,13 @@ Refman is a desktop reference organiser built around a student workflow: collect
 
 ## Download and open
 
-1. Open **Releases** on the right side of this GitHub project page.
-2. Download **Refman-0.1.0-mac-arm64.zip** from the release's **Assets** list. The automatic “Source code” downloads are for developers; they are not the ready-to-open app.
+1. [Download Refman 0.2.0 for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.0/Refman-0.2.0-mac-arm64.zip).
+2. If you are updating, back up your project folders, save your work and quit Refman first.
 3. Double-click the downloaded ZIP file.
 4. Open the extracted folder and drag **Refman.app** to **Applications**.
 5. Open Refman from Applications. You can keep it in your Dock.
 
-**No Terminal or programming knowledge is needed to use the downloaded app.** If Releases is empty, the first app download has not been published yet.
+**No Terminal or programming knowledge is needed to use the downloaded app.**
 
 ### Will it work on my computer?
 
@@ -55,7 +55,9 @@ Refman is an independent project. It is not affiliated with Griffith University,
 4. Add your own notes under **Notes & reading**. Check **Include in references** when you use the source in your essay.
 5. Open **Citation preview** to copy a citation, or **Citations & Word** to combine citations and prepare your reference list.
 
-Adding or copying a citation does not automatically check the source as included. You control the checkbox.
+Use **Copy list** to copy the saved references. If you selected additional sources in **Multi-source citation**, choose **Add and copy** to save and include them. Choose **Copy current list** to keep the existing entries. Use **Choose sources** to change the list later.
+
+**APA defaults** selects 12 pt Times New Roman with double spacing. Choose **Keep Source Formatting** when pasting into Word to preserve italics and hanging indents.
 
 ### Update references in Word
 

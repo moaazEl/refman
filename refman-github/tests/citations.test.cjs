@@ -32,12 +32,13 @@ test('same authors/year suffixes use alphabetic title order ignoring A/An/The',(
   a.year='';z.year='';assert.equal(formatSource(a,project).parenthetical,'(Jones, n.d.-a)');
   assert.match(formatSource(a,project).reference,/\(n.d.-a\)/);
 });
-test('et-al collisions expand author lists and author surname ambiguity adds initials',()=>{
+test('et-al collisions expand author lists and identical-initial surname ambiguity stays flagged',()=>{
   const a=book('a','One','2020',[author('Carter'),author('Brown'),author('Murphy'),author('Harris'),author('Green')]);
   const b=book('b','Two','2020',[author('Carter'),author('Brown'),author('Lopez'),author('Fox'),author('Patel')]);
   const p={sources:[a,b]};assert.equal(formatSource(a,p).parenthetical,'(Carter, Brown, Murphy, et al., 2020)');
   const j=book('j','Three','2020',[author('Smith','Jane')]),k=book('k','Four','2021',[author('Smith','John')]);
-  assert.equal(formatSource(j,{sources:[j,k]}).parenthetical,'(J. Smith, 2020)');
+  assert.equal(formatSource(j,{sources:[j,k]}).parenthetical,'(Smith, 2020)');
+  assert.match(formatSource(j,{sources:[j,k]}).warnings.join(' '),/surname and initials/);
 });
 test('corporate first/subsequent citations and omission of repeated publisher',()=>{
   const s={...book('a','World health'),authors:[{literal:'World Health Organization'}],publisher:'World Health Organization',abbreviation:'WHO'};

@@ -11,7 +11,7 @@ function runtimePath(){
 }
 const CLI=runtimePath();
 const MODEL = 'gpt-6.1-sol';
-const FIELDS = ['title', 'authors', 'year', 'type', 'doi', 'url', 'container', 'volume', 'issue', 'pages', 'publisher', 'edition', 'retrieved', 'date', 'abbreviation', 'jurisdiction', 'subdivision', 'country', 'editors', 'reportNumber', 'overrides'];
+const FIELDS = ['title', 'authors', 'year', 'type', 'doi', 'url', 'container', 'volume', 'issue', 'pages', 'articleNumber', 'publisher', 'edition', 'retrieved', 'date', 'abbreviation', 'jurisdiction', 'subdivision', 'country', 'editors', 'reportNumber', 'overrides'];
 let loginProcess;
 let loginError = '';
 let configuredHome;

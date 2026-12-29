@@ -1,7 +1,7 @@
 'use strict';
 
-const { formatSource } = require('./citations.cjs');
-const YEAR = '(?:\\d{4}[a-z]*|n\\.d\\.(?:-[a-z]+)?)';
+const { formatSource, indexedProject } = require('./citations.cjs');
+const YEAR = '(?:\\d{4}[a-z]*|n\\.d\\.(?:-[a-z]+)?|in press(?:-[a-z]+)?)';
 const startsYear = new RegExp(`^(${YEAR})(?=$|[\\s,;])`, 'i');
 const authorYear = new RegExp(`^(.+?),\\s*(${YEAR})(?=$|[\\s,;])`, 'i');
 const baseYear = value => String(value).replace(/(?<=\d{4})[a-z]+$|(?<=n\.d\.)-[a-z]+$/i, '').toLowerCase();
@@ -44,6 +44,7 @@ function tailLabel(text, label) {
 
 /** A metadata cross-check of citation candidates, never a check of claim support. */
 function auditText(input, project = {}) {
+  project = indexedProject(project);
   const fullText = String(input || '');
   const result = { matched: [], unmatchedCitations: [], uncitedSelected: [], notIncluded: [], ambiguous: [], warnings: [], summary: {} };
   const warning = (code, message, detail = {}) => result.warnings.push({ code, message, ...detail });
@@ -63,7 +64,10 @@ function auditText(input, project = {}) {
     try {
       const formatted = formatSource(source, project);
       const names = (Array.isArray(source.authors) ? source.authors : []).filter(a => a?.family || a?.literal);
-      const record = { source, formatted, titleBased: !names.length, firstFamily: key(names[0]?.family || names[0]?.literal), authorCount: names.length };
+      const record = { source, formatted, titleBased: !names.length, firstFamily: key(names[0]?.family || names[0]?.literal),
+        initialledFirst: names[0]?.family && names[0]?.given
+          ? key(names[0].given.split(/[\s.-]+/).filter(Boolean).map(part=>part[0]+'.').join(' ')+' '+names[0].family)
+          : '', authorCount: names.length };
       records.push(record);
       for (const form of new Set([formatted.parenthetical, formatted.firstParenthetical])) {
         if (!form) continue;
@@ -97,6 +101,7 @@ function auditText(input, project = {}) {
     if (!potential.length) {
       potential = aliases.filter(a => baseYear(a.year) === baseYear(candidate.year) && (
         key(a.author) === key(candidate.author) ||
+        (a.record.authorCount === 1 && a.record.initialledFirst === key(candidate.author)) ||
         (a.record.titleBased && bareTitle(candidate.author).split(' ').length >= 2 && bareTitle(a.author).startsWith(bareTitle(candidate.author))) ||
         (a.record.firstFamily && (key(candidate.author) === a.record.firstFamily || (a.record.authorCount > 2 && key(candidate.author) === `${a.record.firstFamily} et al.`)))
       )).map(a => a.record);

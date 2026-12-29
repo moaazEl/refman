@@ -4,7 +4,7 @@ A local Mac workspace for collecting sources, writing notes, checking Griffith A
 
 ## Open the app
 
-Open `dist/Refman-darwin-arm64/Refman.app`. This build is for Apple Silicon Macs. You can drag it to Applications and keep it in the Dock. It is a local development build, not a signed public release.
+[Download the Apple Silicon app](https://github.com/moaazEl/refman/releases/download/v0.2.0/Refman-0.2.0-mac-arm64.zip), unzip it and drag Refman.app into Applications. If updating, save your work and quit Refman first. This is an unsigned beta. [Read the installation guide](../../README.md#install-or-update).
 
 Create a project and choose its folder. Use **Project brief** to save your assignment question, rubric, optional draft, acceptable publication years, and Griffith-specific rules. Keep your source library and Word document together in your usual assignment folder if convenient.
 
@@ -24,7 +24,13 @@ Use the research companion to request citation corrections. Review **Suggested c
 
 Check **Include in references** only for sources used in your essay. Newly added sources start unchecked. Source tracking numbers stay in the organiser and are omitted from the reference list.
 
+Use the **All sources** menu to show only included works or the reading list. Search by title, author, editor, journal or DOI. If a combined citation uses an unchecked source, a reminder identifies it by number. Recheck earlier citations after changing the list, especially if two works share the same author and year.
+
 The APA preview offers parenthetical and narrative citations, including first-use organisational forms where relevant. Copy them or insert at the current Word selection. The Citations view combines selected sources in APA order. A copy or insertion does not automatically mark a source as used; the inclusion checkbox remains your decision.
+
+In **Citations & Word**, the ticks under **Multi-source citation** build one in-text citation. The **Reference list** shows how many sources are included in your saved list. Choose **Add to reference list** to include missing selections, or press **Copy list** and choose **Add and copy**. If you already have entries, **Copy current list** leaves them unchanged. Use **Choose sources** to review or remove entries. Unticking a source in the citation builder clears it from that citation only. Review any publication warnings before continuing.
+
+Use **Copy** or **Copy list**, then paste normally in Word (Command–V). Choose **Keep Source Formatting** if Word offers paste options. “Keep Text Only” removes italics. Journal titles and volume numbers carry italics, while article titles and issue numbers stay upright. When a standalone book title replaces an absent author in an in-text citation, the title carries italics and the year stays upright. For group authors, the first-use form has its own Copy button. To italicise part of a manual correction, enable **Use *italics* in manual corrections** and put one asterisk on each side of that part.
 
 Review warnings before copying, exporting, or updating the reference list. For a direct quotation, include its real page or paragraph locator in the editable citation text or source override. Do not use an invented locator.
 
@@ -32,13 +38,15 @@ Review warnings before copying, exporting, or updating the reference list. For a
 
 Open your assignment in Word. To create the managed References region, select only the existing reference entries (leave the heading outside the selection), or place the cursor where the entries should go. Choose **Update References** in Refman and review the confirmation. Refman bookmarks that region for later updates. It inserts ordinary editable text, rather than EndNote fields.
 
-Font, size, spacing, italics and hanging indents are configurable. Refman asks before replacing a region you edited manually. Keep lasting reference corrections in Refman so subsequent updates preserve them. macOS may ask you to allow Refman to control Word; that access is required for insertion and updates. **Export Word file** works as a separate reference document.
+In **Citations**, choose **APA defaults** for 12 pt Times New Roman and double spacing. Choosing Arial, Calibri or Georgia sets 11 pt. Adjust these to your assignment instructions. Refman saves the settings per project. Citation previews, copied citations and Word insertions use that font and size. Reference lists use a half-inch hanging indent and the selected line spacing. Inline insertion preserves the surrounding paragraph layout. Existing text in Word stays as it is until you replace it. See [Griffith APA 7](https://www.griffith.edu.au/library/study/referencing/apa-7) and the [APA formatting checklist](https://apastyle.apa.org/instructional-aids/publication-manual-formatting-checklist.pdf).
+
+Refman asks before replacing a region you edited manually. Keep lasting reference corrections in Refman so subsequent updates preserve them. macOS may ask you to allow Refman to control Word; that access is required for insertion and updates. **Export Word file** works as a separate reference document.
 
 **Audit Word** compares recognised citation text with your project sources and selected bibliography. It flags unmatched, ambiguous, excluded and apparently uncited entries. Review the results: a text-pattern audit cannot prove that a source supports an essay claim or recognise every unusual legal/secondary citation.
 
 ## ChatGPT connection
 
-Connect from the research companion and complete official sign-in in your browser. Refman keeps its own protected sign-in, separate from this desktop coding session. It uses your ChatGPT subscription allowance through the bundled official Codex runtime, with no API key or separate paid API billing. Availability depends on your plan, model access and connection. Only supplied source/context material is sent for these requests; GPT has no browsing or file-editing tools in Refman.
+Live sign-in and AI features are experimental. Connect from the research companion and complete official sign-in in your browser. Refman keeps its own protected sign-in, separate from this desktop coding session. It uses your ChatGPT subscription allowance through the bundled official Codex runtime, with no API key or separate paid API billing. Availability depends on your plan, model access and connection. Only supplied source/context material is sent for these requests; GPT has no browsing or file-editing tools in Refman.
 
 ## Keep and recover your work
 
@@ -48,6 +56,4 @@ Move or back up the entire project folder to retain attachments and history. You
 
 A lone text file preserves the project records, notes and conversations, but original attached PDFs/images must be copied separately. Recovery reports missing originals rather than pretending they were restored. Do not manually edit the embedded recovery payload in `project.txt`.
 
-## Verification and development
-
-See [testing notes](TESTING.md) for checks and remaining work, and the repository README for build instructions. From the source directory: `npm test`, `npm start`, and `npm run package`.
+[Testing notes](TESTING.md) · [Release notes](RELEASE-NOTES.md)
