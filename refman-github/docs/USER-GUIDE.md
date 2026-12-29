@@ -4,7 +4,7 @@ A local Mac workspace for collecting sources, writing notes, checking Griffith A
 
 ## Open the app
 
-[Download the Apple Silicon app](https://github.com/moaazEl/refman/releases/download/v0.2.0/Refman-0.2.0-mac-arm64.zip), unzip it and drag Refman.app into Applications. If updating, save your work and quit Refman first. This is an unsigned beta. [Read the installation guide](../../README.md#install-or-update).
+[Download the Apple Silicon app](https://github.com/moaazEl/refman/releases/download/v0.2.1/Refman-0.2.1-mac-arm64.zip), unzip it and drag Refman.app into Applications. If updating, save your work and quit Refman first. This is an unsigned beta. [Read the installation guide](../../README.md#install-or-update).
 
 Create a project and choose its folder. Use **Project brief** to save your assignment question, rubric, optional draft, acceptable publication years, and Griffith-specific rules. Keep your source library and Word document together in your usual assignment folder if convenient.
 

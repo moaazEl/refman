@@ -70,3 +70,10 @@
 
 #reference-preview > div {padding-left:0.5in; text-indent:-0.5in}
 .detail-page label:has(#override-italics) {display:flex; align-items:center; gap:8px}
+
+.gpt-panel {min-height:0; overflow:hidden}
+.gpt-context {flex-shrink:0}
+.chat-messages {min-height:0}
+.proposal {max-height:43%; overflow:auto; flex-shrink:0}
+.proposal pre {font:inherit; font-size:12px; line-height:1.5; overflow-wrap:anywhere}
+#dismiss-proposal {margin-left:9px}

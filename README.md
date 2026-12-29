@@ -2,7 +2,7 @@
 
 Collect sources, keep notes and copy editable Griffith APA 7 citations into Microsoft Word on your Mac.
 
-**[Download Refman 0.2.0 for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.0/Refman-0.2.0-mac-arm64.zip)** · [Release notes](https://github.com/moaazEl/refman/releases/tag/v0.2.0) · [User guide](refman-github/docs/USER-GUIDE.md)
+**[Download Refman 0.2.1 for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.1/Refman-0.2.1-mac-arm64.zip)** · [Release notes](https://github.com/moaazEl/refman/releases/tag/v0.2.1) · [User guide](refman-github/docs/USER-GUIDE.md)
 
 ![Refman in dark mode with a demonstration project](refman-github/images/refman-dark.png)
 
@@ -23,7 +23,7 @@ This beta is unsigned and has not been notarised by Apple. If macOS blocks the f
 3. If you ticked sources under **Multi-source citation**, Refman offers **Add and copy** for any missing entries. **Copy current list** keeps an existing list unchanged.
 4. Review any warnings, then paste into Word with **⌘V**. Choose **Keep Source Formatting** to retain italics and hanging indents.
 
-**New in 0.2.0** · Faster reference lists, search and filters, clearer selection controls, more accurate APA formatting and a font preview that follows your Word settings. [See what was tested](refman-github/docs/TESTING.md).
+**New in 0.2.1** · Fixed ChatGPT model selection and protected edits during summaries. [See what was tested](refman-github/docs/TESTING.md).
 
 ## Start your first assignment
 

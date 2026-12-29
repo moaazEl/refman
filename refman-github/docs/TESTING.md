@@ -1,8 +1,8 @@
-# Refman 0.2.0 verification
+# Refman 0.2.1 verification
 
 All tests use fictional projects and disposable profiles. The release targets Apple Silicon Macs.
 
-- 99 automated checks cover citation formatting, metadata import, auditing, corrections, project storage and recovery, Word safeguards and document export.
+- 109 automated checks cover citation formatting, metadata import, auditing, corrections, project storage and recovery, Word safeguards and document export.
 - 15 desktop workflow checks cover creation, editing, inclusion, duplicate detection, saving, reopening, restoration, verification warnings and correction history. The test supplies native file-picker responses.
 - Separate desktop checks cover **Add and copy**, partial lists, keeping the current list, cancellation, warnings, formatting, filters, same-year updates and saved selections after reopening.
 - The clipboard check uses the final application payload and examines text, HTML and RTF. Earlier local tests also checked the native Mac clipboard and Microsoft Word scratch documents for exact italics, selected fonts, spacing and hanging indents.
@@ -10,7 +10,7 @@ All tests use fictional projects and disposable profiles. The release targets Ap
 
 ## Limits
 
-These checks do not cover every source type, publisher or course exception. Verify metadata and claims against the original sources. Live ChatGPT sign-in and inference, use on a second physical Mac and the first launch of a downloaded copy under Gatekeeper remain unverified. There is no Windows or Intel Mac build.
+These checks do not cover every source type, publisher or course exception. Verify metadata and claims against the original sources. First-time ChatGPT sign-in, use on a second physical Mac and the first launch of a downloaded copy under Gatekeeper remain unverified. There is no Windows or Intel Mac build.
 
 ## Reproduce
 

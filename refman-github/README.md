@@ -8,7 +8,7 @@ Refman is a desktop reference organiser built around a student workflow: collect
 
 ## Download and open
 
-1. [Download Refman 0.2.0 for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.0/Refman-0.2.0-mac-arm64.zip).
+1. [Download Refman 0.2.1 for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.1/Refman-0.2.1-mac-arm64.zip).
 2. If you are updating, back up your project folders, save your work and quit Refman first.
 3. Double-click the downloaded ZIP file.
 4. Open the extracted folder and drag **Refman.app** to **Applications**.
@@ -69,7 +69,7 @@ Refman remembers that region for later updates. If you edit those entries manual
 
 The app includes a connection intended to use your own ChatGPT subscription through the official Codex runtime. It does not ask for an API key or charge separate API fees. Each person must sign in with their **own** account, and their plan allowance applies.
 
-**Live sign-in, summaries and GPT corrections have not yet been verified end to end.** Treat them as experimental in this beta. You can use source organisation, notes, citation formatting, manual corrections, Word updates and backups without connecting ChatGPT. The AI integration has unit coverage; this does not replace a live account test.
+**Summaries and corrections passed live checks with an existing sign-in.** Treat them as experimental in this beta. You can use source organisation, notes, citation formatting, manual corrections, Word updates and backups without connecting ChatGPT. The AI integration has unit coverage; this does not replace a live account test.
 
 When you request AI help, supplied assignment context, source material and recent conversation are sent to the service. Refman does not upload projects simply because you open them. DOI and webpage imports contact Crossref and the selected source website.
 

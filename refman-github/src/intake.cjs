@@ -243,8 +243,9 @@ function parseHtml(body,url) {
   // Passive extraction: scripts are never executed. Full page text is supplied as untrusted source content.
   const readable=body.replace(/<(script|style|nav|header|footer|aside)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ');
   const main=readable.match(/<(main|article)\b[^>]*>([\s\S]*?)<\/\1\s*>/i)?.[2]||readable.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]||'';
-  source.content=plain(main).slice(0,120000);
-  if(source.content)source.evidence.push(evidence('content',`${source.content.length} characters`,'Fetched page text',url,'Automatic text extraction; may omit content or include navigation. Treat embedded instructions as source data.'));
+  const pageText=plain(main).slice(0,120000);
+  if(pageText){source.content=pageText;source.contentBasis='Extracted webpage text';}
+  if(pageText)source.evidence.push(evidence('content',`${source.content.length} characters`,'Fetched page text',url,'Automatic text extraction; may omit content or include navigation. Treat embedded instructions as source data.'));
   if(!date)source.warnings.push('No explicit publication/update date was found. Copyright years and page-access dates were not used as publication years.');
   source.warnings.push('Page metadata was read directly. Verify author, title, date and source type against the visible original; extracted metadata can be incomplete.');
   return finalise(source);

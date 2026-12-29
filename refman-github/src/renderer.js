@@ -14,7 +14,8 @@
   const source = () => state.project?.sources?.find(item => item.id === state.selected);
   function node(tag, text, className) {const item=document.createElement(tag); if(text!==undefined)item.textContent=text;if(className)item.className=className;return item;}
   function toast(message, error=false) {$('toast').textContent=message;$('toast').classList.toggle('error',error);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;},error?9000:4500);}
-  async function invoke(action,payload={}) {if(!window.refman?.invoke)throw Error('Refman must be opened in its desktop app.');return window.refman.invoke(action,payload);}
+  async function invoke(action,payload={}) {if(!window.refman?.invoke)throw Error('Refman must be opened in its desktop app.');try{return await window.refman.invoke(action,payload);}
+    catch(error){throw Error(error.message.replace(/^Error invoking remote method 'refman': (?:Error: )?/,''));}}
   function bind(id,fn) {$(id).addEventListener('click',()=>run($(id),fn));}
   async function run(button,fn) {if(button?.disabled)return;const old=button?.textContent;if(button){button.disabled=true;button.setAttribute('aria-busy','true');}try{return await fn();}catch(error){toast(error.message||String(error),true);}finally{if(button){button.disabled=false;button.removeAttribute('aria-busy');if(old&&!button.textContent)button.textContent=old;}}}
   function status(message) {$('save-status').textContent=message;}
@@ -43,13 +44,17 @@
   }
   function authorLine(s) {const authors=(s.authors||[]).map(a=>a.literal||a.family||'').filter(Boolean);return [authors.length>2?authors[0]+' et al.':authors.join(' & '),s.year||'n.d.'].filter(Boolean).join(' · ');}
   function markDirty() {state.dirty=true;state.revision++;state.format=null;state.bibliography=null;status('Unsaved changes');clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>save().catch(e=>toast('Could not save: '+e.message,true)),850);}
+  function readingText(s) {
+    if(s.contentBasis==='Pasted source text or excerpt')return s.content||'';
+    return [s.content,s.extractedText,s.fullText,s.text,s.abstract].find(t=>typeof t==='string'&&t.trim())||'';
+  }
   function captureSource() {const s=source();if(!s)return;const form=$('metadata-form');for(const f of fields)s[f]=form.elements.namedItem(f).value;
     // A name field cannot represent every imported attribute, such as suffixes.
     for (const role of ['authors','editors']) {
       const text=form.elements.namedItem(role+'Text').value;
       if (text!==authorsText(s[role])) s[role]=parseAuthors(text);
     }
-    s.notes=$('source-notes').value;s.summary=$('source-summary').value;s.content=$('source-content').value;s.overrideItalics=$('override-italics').checked;s.overrides={...(s.overrides||{}),reference:$('override-reference').value,parenthetical:$('override-parenthetical').value,narrative:$('override-narrative').value};s.missing=currentMissing(s);}
+    s.notes=$('source-notes').value;s.summary=$('source-summary').value;if($('source-content').value!==readingText(s).replace(/\r\n?/g,'\n')){s.content=$('source-content').value;s.contentBasis='Pasted source text or excerpt';}s.overrideItalics=$('override-italics').checked;s.overrides={...(s.overrides||{}),reference:$('override-reference').value,parenthetical:$('override-parenthetical').value,narrative:$('override-narrative').value};s.missing=currentMissing(s);}
   function captureBrief() {if(!state.project)return;for(const f of briefFields){const value=$('brief-form').elements.namedItem(f).value;state.project[f]=(f==='minYear'||f==='maxYear')?(value?Number(value):null):value;}}
   function capture() {captureSource();captureBrief();}
   function recordChanges(project) {for(const s of project.sources){const previous=state.saved?.sources?.find(old=>old.id===s.id);if(!previous)continue;const changes={};for(const key of [...fields,'authors','editors','notes','summary','content','overrides','overrideItalics','include','missing'])if(!same(s[key],previous[key]))changes[key]={before:previous[key]??'',after:s[key]??''};if(Object.keys(changes).length){s.history ||= [];s.history.push({at:new Date().toISOString(),reason:'Edited in Refman',changes});}}}
@@ -103,7 +108,7 @@
     showSummaryWarning();
   }
 
-  function renderDetail() {const s=source();$('source-detail').hidden=!s;$('source-empty').hidden=!!s;if(!s){$('chat-context').textContent='PROJECT CONTEXT';return;}$('source-label').textContent='SOURCE '+String(s.number).padStart(2,'0');$('source-title').textContent=s.title||'Untitled source';$('source-byline').textContent=authorLine(s);const form=$('metadata-form');for(const f of fields){const el=form.elements.namedItem(f);if(f==='type'&&s[f]&&!labels[s[f]]&&!all('#metadata-form option').some(o=>o.value===s[f]))el.append(new Option(s[f],s[f]));el.value=s[f]??(f==='type'?'journal':'');}form.elements.namedItem('authorsText').value=authorsText(s.authors);form.elements.namedItem('editorsText').value=authorsText(s.editors);$('source-notes').value=s.notes||'';$('source-summary').value=s.summary||'';showSummaryWarning();$('source-content').value=s.content||'';$('override-italics').checked=s.overrideItalics===true;for(const f of ['reference','parenthetical','narrative'])$('override-'+f).value=s.overrides?.[f]||'';showWarnings(s);renderVerification(s);$('chat-context').textContent='SOURCE '+s.number+' · '+(s.title||'Untitled');renderAttachments();renderHistory();$('reference-preview').textContent='Select Refresh to format the latest source details.';$('parenthetical-preview').textContent='—';$('narrative-preview').textContent='—';$('first-citations').hidden=true;if(document.querySelector('[data-detail="preview"]').classList.contains('active'))run(null,refreshFormat);}
+  function renderDetail() {const s=source();renderProposal();$('source-detail').hidden=!s;$('source-empty').hidden=!!s;if(!s){$('chat-context').textContent='PROJECT CONTEXT';return;}$('source-label').textContent='SOURCE '+String(s.number).padStart(2,'0');$('source-title').textContent=s.title||'Untitled source';$('source-byline').textContent=authorLine(s);const form=$('metadata-form');for(const f of fields){const el=form.elements.namedItem(f);if(f==='type'&&s[f]&&!labels[s[f]]&&!all('#metadata-form option').some(o=>o.value===s[f]))el.append(new Option(s[f],s[f]));el.value=s[f]??(f==='type'?'journal':'');}form.elements.namedItem('authorsText').value=authorsText(s.authors);form.elements.namedItem('editorsText').value=authorsText(s.editors);$('source-notes').value=s.notes||'';$('source-summary').value=s.summary||'';showSummaryWarning();$('source-content').value=readingText(s);$('override-italics').checked=s.overrideItalics===true;for(const f of ['reference','parenthetical','narrative'])$('override-'+f).value=s.overrides?.[f]||'';showWarnings(s);renderVerification(s);$('chat-context').textContent='SOURCE '+s.number+' · '+(s.title||'Untitled');renderAttachments();renderHistory();$('reference-preview').textContent='Select Refresh to format the latest source details.';$('parenthetical-preview').textContent='—';$('narrative-preview').textContent='—';$('first-citations').hidden=true;if(document.querySelector('[data-detail="preview"]').classList.contains('active'))run(null,refreshFormat);}
   function renderAttachments() {
     $('attachments').replaceChildren();
     for(const a of source()?.attachments||[]){
@@ -237,10 +242,82 @@
   function renderBibliographyWarnings(bibliography) {const groups=bibliographyWarningGroups(bibliography);const target=$('bibliography-warnings');target.hidden=!groups.length;target.replaceChildren();if(!groups.length)return;target.append(node('h3','Review '+groups.length+' '+(groups.length===1?'source':'sources')+' before using this list'));for(const group of groups)target.append(warningGroupNode(group,true));}
   async function reviewBibliography(bibliography,action) {const groups=bibliographyWarningGroups(bibliography);if(!groups.length)return true;const review=node('div',undefined,'reference-review');review.append(node('p','Check these entries against the original publications. An absent date or an intentional override can be valid; continue once you have reviewed the warnings.','muted'));for(const group of groups)review.append(warningGroupNode(group));return confirmAction('Review reference warnings',review,action,'Return to review');}
   async function copy(text,html,bibliography=false,message='Copied to clipboard.') {if(!text)throw Error('There is no citation to copy yet.');await invoke('copy',{text,html,bibliography,...readWordFormatting()});toast(message);}
-  function renderChat() {const messages=state.project?.chat||[];if(!messages.length){$('chat-messages').replaceChildren();const intro=node('div',undefined,'chat-intro');intro.append(node('span','✦'),node('h3','Think it through.'),node('p','Ask about your sources, refine an argument, or suggest a metadata correction. You review changes before applying them.'));$('chat-messages').append(intro);return;}$('chat-messages').replaceChildren();for(const message of messages){const card=node('div',undefined,'chat-message '+(message.role==='user'?'user':''));card.append(node('span',message.role==='user'?'You':'GPT','chat-message-label'),document.createTextNode(message.content||message.text||''));$('chat-messages').append(card);}$('chat-messages').scrollTop=$('chat-messages').scrollHeight;}
+  function renderChat() {const messages=state.project?.chat||[];if(!messages.length){$('chat-messages').replaceChildren();const intro=node('div',undefined,'chat-intro');intro.append(node('span','✦'),node('h3','Think it through.'),node('p','Ask about your sources, refine an argument, or suggest a metadata correction. You review changes before applying them.'));$('chat-messages').append(intro);return;}$('chat-messages').replaceChildren();for(const message of messages){const card=node('div',undefined,'chat-message '+(message.role==='user'?'user':'assistant'));
+    const number=state.project.sources.find(s=>s.id===message.sourceId)?.number;
+    const label=message.sourceId?' · Source '+(number??'removed'):' · Project';
+    card.append(node('span',(message.role==='user'?'You':'GPT')+label,'chat-message-label'),document.createTextNode(message.content||message.text||''));$('chat-messages').append(card);}$('chat-messages').scrollTop=$('chat-messages').scrollHeight;}
   function mergeRemote(remote,base) {capture();const local=state.project;if(!remote||local.id!==base.id)return;const remoteBaseline=clone(remote);for(const key of Object.keys(local)){if(['sources','chat'].includes(key))continue;if(!same(local[key],base[key]))remote[key]=clone(local[key]);}for(const original of base.sources){const edited=local.sources.find(s=>s.id===original.id);const updated=remote.sources.find(s=>s.id===original.id);if(!edited){remote.sources=remote.sources.filter(s=>s.id!==original.id);continue;}if(updated)for(const key of Object.keys(edited))if(key!=='history'&&!same(edited[key],original[key]))updated[key]=clone(edited[key]);}for(const added of local.sources)if(!base.sources.some(s=>s.id===added.id))remote.sources.push(clone(added));state.project=normalize(remote);state.saved=remoteBaseline;state.format=null;state.bibliography=null;render();}
-  async function chat(mode='chat',suppliedMessage) {if(state.aiBusy)throw Error('GPT is already responding.');if(!state.project)throw Error('Open a project first.');const message=mode==='summary'?'Summarise this source for my research question, using the supplied source content. Identify limitations and keep claims tied to the source.':(suppliedMessage||$('chat-input').value.trim());if(!message)return;if(mode==='summary'&&!source())throw Error('Select a source to summarize.');await save();const base=clone(state.project);const sourceId=state.selected;state.aiBusy=true;$('chat-send').disabled=true;$('summarize').disabled=true;$('extract-details').disabled=true;$('ai-status').textContent='GPT is working…';try{const result=await invoke('aiChat',{message,sourceId,mode});mergeRemote(result.project,base);if(mode==='chat'&&!suppliedMessage)$('chat-input').value='';if(result.proposal){state.proposal=result.proposal;$('proposal-content').textContent=JSON.stringify(result.proposal.changes||result.proposal,null,2);$('proposal').hidden=false;}markDirty();await save();if(mode==='summary'){all('.detail-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.detail==='reading'));all('.detail-page').forEach(p=>p.classList.toggle('active',p.dataset.page==='reading'));}toast(mode==='summary'?'Summary saved. Review it against the original source.':'GPT response saved.');}finally{state.aiBusy=false;$('chat-send').disabled=false;$('summarize').disabled=false;$('extract-details').disabled=false;try{showAIStatus(await invoke('aiStatus'));}catch{$('ai-status').textContent='Check GPT connection';}}}
-  function showAIStatus(result) {$('ai-status').textContent=result?.message||(result?.authenticated||result?.loggedIn||result?.connected?'Connected to GPT':result?.available?'Connect your GPT account':'GPT connection unavailable');}
+  function proposalStillCurrent(proposal,s) {
+    return s?.id===proposal.sourceId && proposal.evidence===readingText(s) && same(proposal.attachments,s.attachments||[]) && Object.entries(proposal.original).every(([key,value])=>same(s[key]??'',value));
+  }
+  function renderProposal() {
+    const proposal=state.proposal,s=source();
+    $('proposal').hidden=!proposal || proposal.sourceId!==s?.id;
+    if($('proposal').hidden)return;
+    const valid=proposalStillCurrent(proposal,s);
+    $('apply-proposal').disabled=!valid||state.aiBusy;
+    $('proposal').querySelector('h3').textContent='Suggested correction · Source '+s.number;
+    const display=value=>Array.isArray(value)?authorsText(value):typeof value==='object'?JSON.stringify(value):value;
+    $('proposal-content').textContent=valid?Object.entries(proposal.changes).map(([key,value])=>
+      key.charAt(0).toUpperCase()+key.slice(1)+'  '+(display(proposal.original[key])||'—')+' → '+display(value)
+    ).join('\n'):'You edited this source. Ask again for an updated correction.';
+  }
+  async function chat(mode='chat',suppliedMessage) {
+    if(state.aiBusy)return;
+    if(!state.project)throw Error('Open a project first.');
+    const projectId=state.project.id,sourceId=state.selected;
+    const message=mode==='summary'?'Summarise this source for my research question, using the supplied source content. Identify limitations and keep claims tied to the source.':(suppliedMessage||$('chat-input').value.trim());
+    if(!message)return;
+    if(mode!=='chat'&&!source())throw Error('Select a source first.');
+    state.aiBusy=true;
+    const buttons=['chat-send','summarize','extract-details','ai-login'];
+    for(const id of buttons)$(id).disabled=true;
+    $('ai-status').textContent='GPT is working…';
+    const statusBefore=state.lastAIStatus;
+    $('apply-proposal').disabled=true;
+    try {
+      const saved=await save();
+      if(!saved||state.project?.id!==projectId)throw Error('The project changed. Please send your request again.');
+      const before=clone(saved.sources.find(s=>s.id===sourceId));
+      const result=await invoke('aiChat',{message,sourceId,mode,projectId});
+      if(state.project?.id!==projectId)throw Error('The project changed. Please send your request again.');
+      capture();
+      const current=state.project.sources.find(s=>s.id===sourceId);
+      const at=new Date().toISOString();
+      state.project.chat.push({role:'user',content:message,at,sourceId},{role:'assistant',content:result.reply,at,sourceId});
+      let notice='GPT response saved.';
+      if(mode==='summary'){
+        if(current&&before&&(current.summary||'')===(before.summary||'')&&readingText(current)===readingText(before)&&same(current.attachments||[],before.attachments||[])){
+          current.history ||= [];
+          current.history.push({at,reason:'Previous summary',summary:current.summary||''});
+          current.summary=result.reply;
+          current.summaryContext=result.summaryContext;
+          if(sourceId===state.selected){$('source-summary').value=result.reply;renderHistory();}
+          notice='Source '+current.number+' summary saved. Review it against the original.';
+        }else notice='Your edits were kept. The new summary is in the chat for review.';
+      }
+      if(mode==='chat'&&!suppliedMessage&&$('chat-input').value.trim()===message)$('chat-input').value='';
+      state.proposal=null;
+      if(result.proposal?.sourceId===sourceId&&before&&current){
+        const original=Object.fromEntries(Object.keys(result.proposal.changes).map(key=>[key,before[key]??'']));
+        state.proposal={...result.proposal,original,evidence:readingText(before),attachments:before.attachments||[]};
+        if(sourceId!==state.selected)notice='Review the suggested correction on Source '+current.number+'.';
+      }
+      renderChat();renderProposal();
+      markDirty();await save();
+      toast(notice);
+      showAIStatus({message:'ChatGPT replied. Your plan limits apply.'});
+    } catch(error) {
+      if(/needs readable text|select an existing source/i.test(error.message)&&statusBefore)showAIStatus(statusBefore);
+      else showAIStatus({message:'Request failed. Use the arrow to check sign-in.'});
+      throw error;
+    } finally {
+      state.aiBusy=false;
+      for(const id of buttons)$(id).disabled=false;
+      renderProposal();
+    }
+  }
+  function showAIStatus(result) {state.lastAIStatus=result;$('ai-status').textContent=result?.message||(result?.authenticated||result?.loggedIn||result?.connected?'Connected to GPT':result?.available?'Connect your GPT account':'GPT connection unavailable');}
   function watchAIConnection() {
     clearTimeout(aiPollTimer);const deadline=Date.now()+180000;
     const check=async()=>{try{const result=await invoke('aiStatus');showAIStatus(result);if(result?.pending&&Date.now()<deadline)aiPollTimer=setTimeout(check,3000);}catch(error){$('ai-status').textContent='Use the connection button to refresh sign-in status.';}};
@@ -291,7 +368,7 @@
   $('source-search').addEventListener('input',renderSources);
   $('source-filter').addEventListener('change',renderSources);
   $('metadata-form').addEventListener('submit',e=>e.preventDefault());$('brief-form').addEventListener('submit',e=>e.preventDefault());
-  for(const id of ['metadata-form','source-notes','source-summary','source-content','override-italics','override-reference','override-parenthetical','override-narrative'])$(id).addEventListener('input',()=>{captureSource();markDirty();$('source-title').textContent=source()?.title||'Untitled source';$('source-byline').textContent=source()?authorLine(source()):'';if(source()){$('chat-context').textContent='SOURCE '+source().number+' · '+(source().title||'Untitled');showWarnings(source());}updateRow();});
+  for(const id of ['metadata-form','source-notes','source-summary','source-content','override-italics','override-reference','override-parenthetical','override-narrative'])$(id).addEventListener('input',()=>{captureSource();markDirty();$('source-title').textContent=source()?.title||'Untitled source';$('source-byline').textContent=source()?authorLine(source()):'';if(source()){$('chat-context').textContent='SOURCE '+source().number+' · '+(source().title||'Untitled');showWarnings(source());}renderProposal();updateRow();});
   $('brief-form').addEventListener('input',event=>{captureBrief();markDirty();if(['question','rubric','draft'].includes(event.target.name))refreshSummaryContextFlags();$('project-title').textContent=state.project.name||'Untitled project';if(source())showWarnings(source());renderProjects();});
   for(const id of ['save-project','source-save','brief-save'])bind(id,async()=>{await save(true);renderHistory();toast('Project saved locally.');});
   all('.tab').forEach(button=>button.addEventListener('click',()=>{capture();all('.tab').forEach(b=>b.classList.toggle('active',b===button));all('.view').forEach(v=>v.classList.toggle('active',v.id===button.dataset.view+'-view'));if(button.dataset.view==='library'&&source()&&!state.format&&document.querySelector('[data-detail=preview]').classList.contains('active'))run(null,refreshFormat);if(button.dataset.view==='citations'&&state.project)run(null,async()=>{renderCitationSources();await refreshCombined();await refreshBibliography();showWordStatus(await invoke('wordStatus'));});}));
@@ -338,9 +415,18 @@
   $('chat-form').addEventListener('submit',event=>{event.preventDefault();run(null,()=>chat());});
   $('chat-input').addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();run(null,()=>chat());}});
   bind('summarize',()=>chat('summary'));
-  bind('extract-details',()=>{if(!source())throw Error('Select a source first.');if(!source().content?.trim()&&!source().attachments?.some(a=>a.path&&!a.missing))throw Error('Attach a source file or screenshot, or paste its text, before extracting details.');return chat('chat','Inspect this source’s available content and attached files or screenshots. Extract publication metadata that is explicitly visible or supported by supplied evidence, and offer a metadata correction proposal for my review. Include authors, year/date, title, source type, publication/container, volume, issue, pages, publisher, DOI and URL only where supported. Explain what evidence supports the values and list missing or uncertain fields. Do not invent details or infer publication facts from the file name. Do not apply changes automatically.');});
+  bind('extract-details',()=>{return chat('extract','Inspect this source’s available content and attached files or screenshots. Extract publication metadata that is explicitly visible or supported by supplied evidence, and offer a metadata correction proposal for my review. Include authors, year/date, title, source type, publication/container, volume, issue, pages, publisher, DOI and URL only where supported. Explain what evidence supports the values and list missing or uncertain fields. Do not invent details or infer publication facts from the file name. Do not apply changes automatically.');});
   bind('dismiss-proposal',()=>{state.proposal=null;$('proposal').hidden=true;});
-  bind('apply-proposal',async()=>{if(!state.proposal)return;await save();const base=clone(state.project);const project=await invoke('applyProposal',{proposal:state.proposal});mergeRemote(project,base);state.proposal=null;$('proposal').hidden=true;markDirty();await save();toast('Correction applied and saved in source history.');});
+  bind('apply-proposal',async()=>{
+    const proposal=state.proposal;
+    if(!proposal||state.aiBusy)return;
+    await save();
+    if(state.aiBusy||state.proposal!==proposal||!proposalStillCurrent(proposal,source()))throw Error('This correction is out of date. Review the selected source and ask again.');
+    const base=clone(state.project);
+    const project=await invoke('applyProposal',{proposal:{sourceId:proposal.sourceId,changes:proposal.changes,reason:proposal.reason}});
+    if(state.proposal===proposal)state.proposal=null;
+    mergeRemote(project,base);markDirty();await save();toast('Correction applied and saved in source history.');
+  });
   bind('reveal-project',()=>invoke('revealProject'));
   bind('backup-open',async()=>{await save();const backups=await invoke('backups');$('backups-list').replaceChildren();for(const backup of backups){const row=node('div',undefined,'backup-row'),info=node('div');info.append(node('strong',backup.name),node('small',backup.date?new Date(backup.date).toLocaleString():'Saved version'));const restore=node('button','Restore','secondary small');restore.addEventListener('click',()=>run(restore,async()=>{if(state.aiBusy)throw Error('Wait for GPT before restoring.');await save();const p=await invoke('restore',{name:backup.name});if(p){$('backup-dialog').close();setProject(p);toast('Backup restored.');}}));row.append(info,restore);$('backups-list').append(row);}if(!backups.length)$('backups-list').append(node('p','No earlier versions yet. Backups appear as you save changes.','muted'));$('backup-dialog').showModal();});
   document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'){event.preventDefault();run(null,()=>save(true));}});

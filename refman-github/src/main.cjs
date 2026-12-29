@@ -24,7 +24,21 @@ case'combinedRich':needProject();return getCitations().combinedRich?getCitations
 case'copy':clipboard.write(getWord().clipboardPayload(p));return{ok:true};
 case'aiStatus':return getAI().status();
 case'aiLogin':return getAI().login();
-case'aiChat':{needProject();const activeStore=store;const target=structuredClone(store.project);for(const source of target.sources)for(const a of source.attachments||[])try{a.path=activeStore.attachmentPath(a.path);}catch{a.missing=true;a.path='';}const result=await getAI().chat({project:target,sourceId:p.sourceId,message:p.message,mode:p.mode},progress);if(store!==activeStore)throw Error('The project changed while GPT was responding. Reopen the original project and retry.');const project=structuredClone(store.project);project.chat ||= [];project.chat.push({role:'user',content:p.message||'Summarise this source for my essay',at:new Date().toISOString(),sourceId:p.sourceId},{role:'assistant',content:result.reply,at:new Date().toISOString(),sourceId:p.sourceId});if(p.mode==='summary'){const source=project.sources.find(s=>s.id===p.sourceId);if(source){source.history ||= [];source.history.push({at:new Date().toISOString(),reason:'Previous summary',summary:source.summary||''});source.summary=result.reply;source.summaryContext=crypto.createHash('sha256').update([target.question,target.rubric,target.draft].join('\n')).digest('hex');source.summaryNeedsRefresh=source.summaryContext!==crypto.createHash('sha256').update([project.question,project.rubric,project.draft].join('\n')).digest('hex');}}return{...result,project:await save(project)};}
+case'aiChat':{
+  needProject();
+  const activeStore=store;
+  if(p.projectId!==store.project.id)throw Error('The project changed. Please send your request again.');
+  const target=structuredClone(store.project);
+  const selected=target.sources.find(s=>s.id===p.sourceId);
+  for(const a of selected?.attachments||[]){
+    try{a.path=activeStore.attachmentPath(a.path);}catch{a.missing=true;a.path='';}
+  }
+  const result=await getAI().chat({project:target,sourceId:p.sourceId,message:p.message,mode:p.mode},progress);
+  checkActive(activeStore);
+  // Return the reply to the editor. Only its save queue has the latest unsaved edits.
+  if(p.mode==='summary') result.summaryContext=crypto.createHash('sha256').update([target.question,target.rubric,target.draft].join('\n')).digest('hex');
+  return result;
+}
 case'applyProposal':{needProject();const proposal=p.proposal;if(!proposal?.sourceId||!proposal.changes)throw Error('No source correction to apply.');const project=structuredClone(store.project),source=project.sources.find(s=>s.id===proposal.sourceId);if(!source)throw Error('The source no longer exists.');const allowed=['type','authors','year','date','title','container','volume','issue','pages','articleNumber','publisher','edition','doi','url','retrieved','abbreviation','jurisdiction','subdivision','country','editors','reportNumber','overrides','missing','verification'];const changes={};for(const[key,value]of Object.entries(proposal.changes))if(allowed.includes(key))changes[key]=value;source.history ||= [];source.history.push({at:new Date().toISOString(),reason:proposal.reason||'GPT correction accepted',before:Object.fromEntries(Object.entries(structuredClone(source)).filter(([key])=>key!=='history')),changes});if(changes.overrides)changes.overrides={...source.overrides,...changes.overrides};Object.assign(source,changes);return save(project);}
 case'wordStatus':return getWord().status();
 case'wordInsert':return getWord().insert({...store?.project?.wordFormatting,...p});
