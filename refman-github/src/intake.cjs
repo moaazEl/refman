@@ -21,7 +21,8 @@ function normalizeUrl(input) {
   return url.href;
 }
 function normalizeDoi(input) {
-  let v=clean(input).replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i,'');
+  const raw=clean(input);
+  let v=(/^https?:\/\/(?:dx\.)?doi\.org\//i.test(raw)?raw.split(/[?#]/)[0]:raw).replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i,'');
   try { v=decodeURIComponent(v); } catch {}
   return /^10\.\d{4,9}\/[^\s]+$/i.test(v)?v:'';
 }
@@ -53,27 +54,42 @@ async function resolvePublic(url, resolver=dns.lookup) {
   if(!records.length || records.some(r=>!publicIp(r.address))) throw new Error('Source URL resolved to a private or unsupported network address.');
   return records[0];
 }
-function networkRequest(url, address) {
+function remaining(options) {
+  const ms=options.deadline-Date.now();
+  if(ms<=0)throw Error('Source lookup timed out.');
+  return Math.min(6500, ms);
+}
+// Include DNS and redirects in the same budget as the HTTP requests.
+async function bounded(job,options) {
+  let timer;
+  const ms=remaining(options);
+  try{
+    return await Promise.race([job(ms),new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error('Source lookup timed out.')),ms);
+    })]);
+  }finally{clearTimeout(timer);}
+}
+function networkRequest(url, address, timeout) {
   return new Promise((resolve,reject)=>{
     const transport=new URL(url).protocol==='https:'?https:http;
     let deadline;
-    const req=transport.get(url,{headers:{'User-Agent':'Refman/1.0 (academic reference metadata lookup)','Accept':'application/json, text/html, application/xhtml+xml;q=0.9, */*;q=0.5','Accept-Encoding':'identity'},lookup:(_host,opts,callback)=>callback(null,opts?.all?[address]:address.address,address.family),timeout:12000},res=>{
+    const req=transport.get(url,{headers:{'User-Agent':'Refman/1.0 (academic reference metadata lookup)','Accept':'application/json, text/html, application/xhtml+xml;q=0.9, */*;q=0.5','Accept-Encoding':'identity'},lookup:(_host,opts,callback)=>callback(null,opts?.all?[address]:address.address,address.family),timeout,agent:false},res=>{
       const headers={get:name=>res.headers[String(name).toLowerCase()]||''};
-      if(res.statusCode>=300&&res.statusCode<400) {res.resume();clearTimeout(deadline);resolve({status:res.statusCode,headers,text:async()=>''});return;}
+      if(res.statusCode>=300) {res.destroy();clearTimeout(deadline);resolve({status:res.statusCode,headers,text:async()=>''});return;}
       const chunks=[];let bytes=0;
       res.on('data',chunk=>{bytes+=chunk.length;if(bytes>MAX_BYTES){req.destroy(new Error('Source response exceeds the 3 MB metadata limit.'));res.destroy();}else chunks.push(chunk);});
       res.on('error',error=>{clearTimeout(deadline);reject(error);});
-      res.on('end',()=>{clearTimeout(deadline);resolve({status:res.statusCode,headers,text:async()=>Buffer.concat(chunks).toString('utf8')});});
+      res.on('end',()=>{clearTimeout(deadline);resolve({status:res.statusCode,headers,arrayBuffer:async()=>Buffer.concat(chunks)});});
     });
-    deadline=setTimeout(()=>req.destroy(new Error('Source lookup timed out.')),12000);
+    deadline=setTimeout(()=>req.destroy(new Error('Source lookup timed out.')),timeout);
     req.on('timeout',()=>req.destroy(new Error('Source lookup timed out.')));req.on('error',error=>{clearTimeout(deadline);reject(error);});
   });
 }
 async function fetchPublic(input, options={}) {
   let url=normalizeUrl(input);
   for(let redirect=0;redirect<=5;redirect++) {
-    const address=await resolvePublic(url,options.resolve||dns.lookup);
-    const response=options.fetch?await options.fetch(url,{redirect:'manual',signal:AbortSignal.timeout(12000)}):await networkRequest(url,address);
+    const address=await bounded(()=>resolvePublic(url,options.resolve||dns.lookup),options);
+    const response=await bounded(ms=>options.fetch?options.fetch(url,{redirect:'manual',signal:AbortSignal.timeout(ms)}):networkRequest(url,address,ms),options);
     if(response.status>=300 && response.status<400) {
       const location=response.headers.get('location');
       if(!location) throw new Error('Source redirected without a destination.');
@@ -83,9 +99,11 @@ async function fetchPublic(input, options={}) {
     if(response.status<200 || response.status>=300) throw new Error(`Source returned HTTP ${response.status}.`);
     const declared=Number(response.headers.get('content-length'));
     if(declared>MAX_BYTES) throw new Error('Source response exceeds the 3 MB metadata limit.');
-    const body=await response.text();
-    if(Buffer.byteLength(body,'utf8')>MAX_BYTES) throw new Error('Source response exceeds the 3 MB metadata limit.');
-    return {body,url,contentType:clean(response.headers.get('content-type'))};
+    const data=Buffer.from(await bounded(()=>response.arrayBuffer?response.arrayBuffer():response.text(),options));
+    if(data.length>MAX_BYTES) throw new Error('Source response exceeds the 3 MB metadata limit.');
+    const contentType=clean(response.headers.get('content-type'));
+    if(/application\/pdf/i.test(contentType)||data.subarray(0,5).toString()==='%PDF-')return {pdf:data,url,contentType,body:''};
+    return {body:data.toString('utf8'),url,contentType};
   }
 }
 function attributes(tag) {
@@ -196,7 +214,9 @@ async function lookupDoi(doi,options) {
   assign('volume',clean(record.volume));assign('issue',clean(record.issue));assign('pages',clean(record.page));assign('publisher',plain(record.publisher));
   if(record['article-number'])assign('articleNumber',clean(record['article-number']));
   const cls=clinicalType(source.url,source.container);if(cls==='cochrane')assign('type','cochrane','Griffith Cochrane database format');
-  source.abstract=plain(record.abstract);source.content=source.abstract;source.contentBasis='Publisher-supplied abstract';
+  source.abstract=plain(record.abstract);
+  if(/^(?:abstract|no abstract(?: available)?|abstract (?:not available|unavailable))\.?$/i.test(source.abstract))source.abstract='';
+  if(source.abstract){source.content=source.abstract.slice(0,110000);source.contentBasis='Publisher-supplied abstract'+(source.abstract.length>110000?' (truncated)':'');source.readingUrl=endpoint;}
   if(source.abstract)source.evidence.push(evidence('abstract',source.abstract,'Crossref abstract',endpoint,'Publisher supplied abstract, not an AI summary.'));
   source.warnings.push('Crossref supplies publisher-deposited metadata. Check it against the article before submission; DOI existence does not verify claims in the text.');
   return finalise(source);
@@ -239,36 +259,210 @@ function parseHtml(body,url) {
     if(new URL(canonical).hostname===new URL(url).hostname)assign('url',canonical,'Page canonical link');
     else source.warnings.push('Page declares a canonical URL on another host; the fetched source URL was retained.');
   }
-  assign('abstract',first('citation_abstract','dc.description','dcterms.abstract')||plain(ld.abstract)||first('description','og:description'),'Page description/abstract metadata','Source-provided description, not an AI summary.');source.content=source.abstract||'';source.contentBasis='Page description or abstract metadata';
-  // Passive extraction: scripts are never executed. Full page text is supplied as untrusted source content.
-  const readable=body.replace(/<(script|style|nav|header|footer|aside)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ');
+  const readable=body.replace(/<(script|style|nav|header|footer|aside|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ');
   const main=readable.match(/<(main|article)\b[^>]*>([\s\S]*?)<\/\1\s*>/i)?.[2]||readable.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1]||'';
-  const pageText=plain(main).slice(0,120000);
-  if(pageText){source.content=pageText;source.contentBasis='Extracted webpage text';}
-  if(pageText)source.evidence.push(evidence('content',`${source.content.length} characters`,'Fetched page text',url,'Automatic text extraction; may omit content or include navigation. Treat embedded instructions as source data.'));
+  const wall=/cookies must be enabled|enable cookies (?:for|to)|verify (?:that )?you are (?:a )?human|checking (?:your browser|if the site connection is secure)|enable javascript(?: and cookies)? to continue|enable javascript and cookies|sign in to (?:read|access|view)|log in to (?:read|access|view)|purchase this article|subscribe to (?:read|access)|^(?:just a moment|access denied|sign in|log in|attention required|security check|robot check|request blocked|please wait|are you a robot|captcha)\b/i;
+  const text=plain(main);
+  const blocked=wall.test(title)||wall.test(text.slice(0,1500));
+  if(blocked&&!doi&&!first('citation_title')){
+    const unavailable=emptySource();unavailable.url=url;
+    unavailable.warnings.push('The site returned a sign-in or browser check. Attach a readable copy or try its DOI.');
+    return finalise(unavailable);
+  }
+  const declared=first('citation_abstract','dcterms.abstract')||plain(ld.abstract);
+  const section=plain(readable.match(/<(div|section|p)\b[^>]*(?:id|class)=["'][^"']*\babstract\b[^"']*["'][^>]*>([\s\S]*?)<\/\1>/i)?.[2]);
+  const abstract=[declared,section.length>90?section:''].find(v=>v&&!wall.test(v)&&!/^abstract\s*(?:unavailable|not available)?$/i.test(v));
+  // A search engine description or a publisher's sign-in prompt is not an abstract.
+  if(abstract){
+    assign('abstract',abstract,'Publisher page abstract','Check the abstract against the original.');
+    source.content=abstract;source.contentBasis='Publisher page abstract';source.readingUrl=url;
+  }
+  if(text&&!blocked&&text!==title&&(!abstract||text.length>abstract.length+500)){
+    source.content=text.slice(0,110000);source.contentBasis='Extracted webpage text'+(text.length>110000?' (truncated)':'');
+    source.readingUrl=url;
+    source.evidence.push(evidence('content',source.content.length+' characters','Fetched page text',url,'Automatic extraction may omit content.'));
+  }
   if(!date)source.warnings.push('No explicit publication/update date was found. Copyright years and page-access dates were not used as publication years.');
   source.warnings.push('Page metadata was read directly. Verify author, title, date and source type against the visible original; extracted metadata can be incomplete.');
   return finalise(source);
 }
+// Only a public DOI or publication ID goes to the index. Never send a project or notes.
+const indexRoot='https://www.ebi.ac.uk/europepmc/webservices/rest/';
+function publicationId(input){
+  const {hostname,pathname}=new URL(input);
+  const pubmed=hostname==='pubmed.ncbi.nlm.nih.gov'?pathname.match(/^\/(\d+)\/?$/):
+    hostname==='www.ncbi.nlm.nih.gov'&&pathname.match(/^\/pubmed\/(\d+)\/?$/);
+  if(pubmed)return {pmid:pubmed[1]};
+  const pmc=(hostname==='pmc.ncbi.nlm.nih.gov'||hostname==='www.ncbi.nlm.nih.gov')&&pathname.match(/^\/(?:pmc\/)?articles\/(PMC\d+)\/?$/i);
+  return pmc?{pmcid:pmc[1].toUpperCase()}:null;
+}
+function saveReading(source,text,label,url,isAbstract=false){
+  source.content=text.slice(0,110000);
+  source.contentBasis=label+(text.length>110000?' (truncated)':'');
+  if(isAbstract)source.abstract=source.content;
+  source.readingUrl=url;
+  source.evidence.push(evidence('content',source.content.length+' characters',label,url,'Check the extracted text before citing.'));
+  return finalise(source);
+}
+async function indexLookup({doi,pmid,pmcid},options){
+  const query=pmid?'EXT_ID:'+pmid+' AND SRC:MED':pmcid?'PMCID:'+pmcid:'DOI:"'+doi+'"';
+  const url=indexRoot+'search?'+new URLSearchParams({query,format:'json',resultType:'core',pageSize:'5'});
+  const {body}=await fetchPublic(url,options);
+  const record=JSON.parse(body).resultList.result.find(r=>pmid?r.source==='MED'&&String(r.id)===pmid:
+    pmcid?r.pmcid===pmcid:normalizeDoi(r.doi).toLowerCase()===doi);
+  return {record,url};
+}
+function indexMetadata(source,{record:r,url}){
+  const add=(field,value)=>{
+    if(!source[field]?.length&&value?.length){
+      source[field]=value;
+      source.evidence.push(evidence(field,value,'Europe PMC',url,'Matched the publication identifier. Check the original publication.'));
+    }
+  };
+  const journal=r.journalInfo;
+  if(!source.title&&journal?.journal?.title)source.type='article';
+  add('doi',normalizeDoi(r.doi));add('title',plain(r.title));
+  add('container',plain(journal?.journal?.title));add('volume',clean(journal?.volume));add('issue',clean(journal?.issue));
+  add('year',published(r.pubYear)?.year);
+  if(!source.articleNumber)add('pages',clean(r.pageInfo));
+  const authors=(r.authorList?.author||[]).map(a=>a.lastName?{family:plain(a.lastName),given:plain(a.firstName||a.initials)}:person(a.fullName||a.collectiveName));
+  if(authors.length&&authors.every(Boolean))add('authors',authors);
+  return finalise(source);
+}
+function articleText(xml,r){
+  const front=xml.match(/<front\b[^>]*>([\s\S]*?)<\/front>/i)?.[1]||'';
+  const article=xml.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
+  if(!article)return '';
+  const ids={};
+  for(const m of front.matchAll(/<article-id\b([^>]*)>([^<]+)<\/article-id>/gi))ids[attributes(m[1])['pub-id-type']]=plain(m[2]);
+  const doi=normalizeDoi(r.doi).toLowerCase();
+  const pmcid=ids.pmcid||ids.pmc;
+  if(ids.doi&&doi&&normalizeDoi(ids.doi).toLowerCase()!==doi)return '';
+  if(pmcid&&pmcid.replace(/^PMC/i,'')!==r.pmcid.slice(3))return '';
+  if(ids.pmid&&r.source==='MED'&&String(r.id)!==ids.pmid)return '';
+  if(!pmcid&&!(ids.doi&&doi)&&!(ids.pmid&&r.source==='MED'))return '';
+  // Preserve paragraphs and headings, excluding reference lists and related works.
+  const text=article.split(/<\/(?:p|title|sec)>/i).map(plain).filter(Boolean).join('\n\n');
+  if(text.length<350)return '';
+  return [plain(r.abstractText)||plain(front.match(/<abstract\b[^>]*>([\s\S]*?)<\/abstract>/i)?.[1]),text].filter(Boolean).join('\n\n');
+}
+async function findReading(source,options,fromDoi=false,match=null){
+  const doi=source.doi.toLowerCase();
+  if(!match&&(!doi||/["\\\s]/.test(doi)))return source;
+  match??=await indexLookup({doi},options).catch(()=>({}));
+  const record=match?.record;
+  if(record&&(!source.title||!source.authors.length||!source.year))indexMetadata(source,match);
+  if(record?.isOpenAccess==='Y'&&/^PMC\d+$/.test(record.pmcid)){
+    const pmc=record.pmcid;
+    const locations=[
+      ['Europe PMC',indexRoot+pmc+'/fullTextXML'],
+      ['PubMed Central','https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id='+pmc.slice(3)+'&retmode=xml']
+    ];
+    for(const [provider,url] of locations){
+      try{
+        const limit=provider==='Europe PMC'?Math.min(options.deadline,Date.now()+3800):options.deadline;
+        const xml=await fetchPublic(url,{...options,deadline:limit});
+        const text=articleText(xml.body,record);
+        if(text)return saveReading(source,text,provider+' open article text',xml.url);
+      }catch{ /* A mirror can omit the article or have a different size limit. */ }
+    }
+  }
+  if(source.content&&(source.content.length>3500||['Publisher-supplied abstract','Publisher page abstract'].includes(source.contentBasis)))return source;
+  const abstract=plain(record?.abstractText);
+  if(abstract&&!/^(?:abstract|no abstract(?: available)?|abstract (?:not available|unavailable))\.?$/i.test(abstract))return saveReading(source,abstract,'Europe PMC abstract',match.url,true);
+  if(!doi||/["\\\s]/.test(doi))return source;
+  try{
+    if(!fromDoi){
+      const cross=await lookupDoi(doi,options);
+      if(cross.abstract)return saveReading(source,cross.abstract,'Crossref abstract',cross.evidence.find(e=>e.field==='abstract').url,true);
+    }else{
+      const response=await fetchPublic('https://doi.org/'+doi.split('/').map(encodeURIComponent).join('/'),options);
+      if(/html/i.test(response.contentType)){
+        const page=parseHtml(response.body,response.url);
+        if(page.doi.toLowerCase()===doi){
+          if(page.contentBasis==='Publisher page abstract')return saveReading(source,page.content,page.contentBasis,response.url,true);
+          if(page.contentBasis?.startsWith('Extracted')&&page.content.length>500)return saveReading(source,page.content,'Publisher page text (may be partial)',response.url);
+        }
+      }
+    }
+  }catch{ /* The reference can still be saved without text. */ }
+  return source;
+}
+async function fromIdentifier(url,identifier,options){
+  const match=await indexLookup(identifier,options);
+  if(!match.record)return null;
+  const doi=normalizeDoi(match.record.doi);
+  let source=emptySource();
+  if(doi)try{source=await lookupDoi(doi,options);}catch{ /* Index metadata remains available. */ }
+  source.url=url;source.retrieved=new Date().toISOString().slice(0,10);
+  indexMetadata(source,match);
+  if(!source.warnings.length)source.warnings.push('Check the indexed publication details against the original article.');
+  return findReading(source,options,true,match);
+}
+// PDF bytes are passed only on stdin. Use the system PDFKit text reader in a
+// separate short-lived process. Never run PDF actions or open a user's viewer.
+const pdfReader=[
+  'ObjC.import("PDFKit");',
+  'const raw=$.NSFileHandle.fileHandleWithStandardInput.readDataToEndOfFile;',
+  'const pdf=$.PDFDocument.alloc.initWithData(raw);',
+  'if(!pdf || pdf.isNil() || pdf.isLocked)throw Error("Cannot read");',
+  'const pages=Number(pdf.pageCount);let text="",i=0;',
+  'for(;i<Math.min(80,pages)&&text.length<110000;i++){',
+  'const str=ObjC.unwrap(pdf.pageAtIndex(i).string); if(str)text+=str+"\\n\\n";}',
+  'JSON.stringify({text:text.slice(0,110001),partial:i<pages})'
+].join('\n');
+async function readPdf(data,options){
+  if(process.platform!=='darwin'||data.subarray(0,5).toString()!=='%PDF-'||data.length<128)throw Error('Cannot read PDF.');
+  return new Promise((resolve,reject)=>{
+    const child=require('node:child_process').execFile('/usr/bin/osascript',['-l','JavaScript','-e',pdfReader],
+      {timeout:remaining(options),maxBuffer:750000,env:{PATH:'/usr/bin:/bin'}},(error,stdout)=>{
+        if(error)return reject(error);
+        try{resolve(JSON.parse(stdout));}catch(e){reject(e);}
+      });
+    child.stdin.on('error',()=>{});child.stdin.end(data);
+  });
+}
 async function lookupSource(input,options={}) {
+  options={...options,deadline:Date.now()+Math.min(18000,options.timeoutMs||18000)};
   const value=clean(typeof input==='object'?input.doi||input.url||input.text:input);
   if(!value)throw new Error('Enter a DOI, public URL, or citation text.');
   const doi=normalizeDoi(value);
   if(doi) {
-    try{return await lookupDoi(doi,options);}catch(error){const source=emptySource();source.doi=doi;source.url=`https://doi.org/${doi}`;source.warnings.push(`DOI metadata lookup failed: ${error.message}`);return finalise(source);}
+    const match=/["\\\s]/.test(doi)?null:indexLookup({doi:doi.toLowerCase()},options).catch(()=>({}));
+    let source;
+    try{source=await lookupDoi(doi,options);}catch(error){
+      source=emptySource();source.doi=doi;source.url='https://doi.org/'+doi;
+      source.warnings.push('DOI metadata lookup failed: '+error.message);finalise(source);
+    }
+    return findReading(source,options,true,await match);
   }
   let url;try{url=normalizeUrl(value);}catch(error){
     if(/^[a-z][a-z\d+.-]*:/i.test(value))throw error;
     const source=emptySource();source.content=String(typeof input==='object'?input.text||value:input).slice(0,120000);source.notes='Pasted citation/text. Metadata has not been verified.';source.warnings.push('Citation text was stored for manual review. No publication metadata was invented.');return finalise(source);
   }
-  // Unsafe destinations are a hard error, not an apparently successful import.
-  await resolvePublic(url,options.resolve||dns.lookup);
+  await bounded(()=>resolvePublic(url,options.resolve||dns.lookup),options);
+  const id=publicationId(url);
+  if(id)try{
+    const indexed=await fromIdentifier(url,id,options);
+    if(indexed)return indexed;
+  }catch{ /* Try the public URL, rejecting browser challenges. */ }
   try {
     const result=await fetchPublic(url,options);
-    if(/text\/html|application\/xhtml\+xml/i.test(result.contentType)||/^\s*(?:<!doctype\s+html|<html|<head)/i.test(result.body))return parseHtml(result.body,result.url);
+    if(!result.pdf&&(/text\/html|application\/xhtml\+xml/i.test(result.contentType)||/^\s*(?:<!doctype\s+html|<html|<head)/i.test(result.body)))return findReading(parseHtml(result.body,result.url),options);
     const source=emptySource();source.url=result.url;source.retrieved=new Date().toISOString().slice(0,10);
-    source.warnings.push(/pdf/i.test(result.contentType)?'This URL returned a PDF. Attach the PDF for text extraction and enter/check its bibliographic metadata.':'This URL did not return an HTML page with citation metadata. Enter the source details manually.');
+    if(result.pdf){
+      try{
+        const {text,partial}=await readPdf(result.pdf,options);
+        if(text.trim()){
+          source.warnings.push('PDF text was extracted automatically. Check the publication details and any omitted pages.');
+          return saveReading(source,text.trim(),partial?'PDF text (partial)':'PDF text extraction',result.url);
+        }
+      }catch{ /* Scans, encrypted files and failed extraction still retain the URL. */ }
+      source.warnings.push('This URL returned a PDF without readable text. Attach a screenshot or paste an excerpt.');
+    }else if(/^text\/plain\b/i.test(result.contentType)&&result.body.trim()){
+      return saveReading(source,result.body.trim(),'Plain text',result.url);
+    }else source.warnings.push('This URL did not return readable publication details. Enter the source details manually.');
     return finalise(source);
-  } catch(error) { const source=emptySource();source.url=url;source.warnings.push(`Source lookup failed: ${error.message}`);return finalise(source); }
+  } catch(error) {const source=emptySource();source.url=url;source.warnings.push('Source lookup failed: '+error.message);return finalise(source);}
 }
 module.exports={lookupSource,normalizeUrl,normalizeDoi,parseHtml,publicIp};

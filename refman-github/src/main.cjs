@@ -1,6 +1,6 @@
 const {app,BrowserWindow,ipcMain,dialog,clipboard,shell,Menu}=require('electron');const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');const{Store,atomic}=require('./store.cjs');
 if(process.env.REFMAN_USER_DATA)app.setPath('userData',process.env.REFMAN_USER_DATA);
-let win,store,ai,word;const progress=value=>win?.webContents.send('refman-progress',value);
+let win,store,ai,word,assignment;const progress=value=>win?.webContents.send('refman-progress',value);
 const getCitations=()=>require('./citations.cjs');const getAI=()=>ai ||= require('./ai.cjs');const getWord=()=>word ||= require('./word.cjs');
 function recent(){try{return JSON.parse(fs.readFileSync(path.join(app.getPath('userData'),'recent.json'),'utf8'));}catch{return[];}}
 function remember(){let list=recent().filter(x=>x.path!==store.folder);list.unshift({path:store.folder,name:store.project.name,id:store.project.id});atomic(path.join(app.getPath('userData'),'recent.json'),JSON.stringify(list.slice(0,30)));}
@@ -24,11 +24,37 @@ case'combinedRich':needProject();return getCitations().combinedRich?getCitations
 case'copy':clipboard.write(getWord().clipboardPayload(p));return{ok:true};
 case'aiStatus':return getAI().status();
 case'aiLogin':return getAI().login();
+case'chooseAssignment':{
+  needProject();
+  const active=store,reader=require('./assignment.cjs');
+  const picked=await dialog.showOpenDialog(win,{title:'Choose an assignment sheet',properties:['openFile'],filters:[{name:'Assignment sheets',extensions:reader.extensions}]});
+  if(picked.canceled)return null;
+  checkActive(active);
+  const sheet=await reader.readSheet(picked.filePaths[0]);
+  checkActive(active);
+  const token=crypto.randomUUID();
+  assignment={sheet,token,active};
+  return {token,name:sheet.name,warning:sheet.warning};
+}
+case'forgetAssignment':if(assignment?.token===p.token)assignment=null;return;
+case'fillAssignment':{
+  needProject();
+  if(!assignment||assignment.token!==p.token||assignment.active!==store||p.projectId!==store.project.id)
+    throw Error('Please choose your assignment sheet again.');
+  const active=store,sheet=assignment.sheet;
+  const result=await getAI().assignment(sheet,progress);
+  checkActive(active);
+  return result;
+}
 case'aiChat':{
   needProject();
   const activeStore=store;
   if(p.projectId!==store.project.id)throw Error('The project changed. Please send your request again.');
   const target=structuredClone(store.project);
+  const local=await require('./project-chat.cjs').localRequest({project:target,sourceId:p.sourceId,message:p.message,mode:p.mode},
+    input=>require('./intake.cjs').lookupSource(input));
+  checkActive(activeStore);
+  if(local)return local;
   const selected=target.sources.find(s=>s.id===p.sourceId);
   for(const a of selected?.attachments||[]){
     try{a.path=activeStore.attachmentPath(a.path);}catch{a.missing=true;a.path='';}

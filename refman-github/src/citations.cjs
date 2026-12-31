@@ -64,6 +64,8 @@ function indexedProject(project) {
   return Object.defineProperty({...project},citationIndex,{value:{byWork,byFamily,byInitial}});
 }
 function suffix(source,project) {
+  // Different pinpoints do not change the year in an Act or case citation.
+  if(['legislation','bill','case'].includes(type(source)))return '';
   const {byWork}=project[citationIndex];
   const peers=[...(byWork.get(identity(source)+'#'+year(source))||[])];
   if (!peers.some(s=>sameSource(s,source))) peers.push(source);

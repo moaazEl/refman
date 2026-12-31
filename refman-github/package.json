@@ -1,6 +1,6 @@
 {
   "name": "refman",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Your personal Griffith APA reference workspace",
   "main": "src/main.cjs",
   "private": true,
@@ -12,7 +12,9 @@
   "dependencies": {
     "@openai/codex": "^0.160.0",
     "docx": "^9.5.1",
+    "jszip": "^3.10.2",
     "mammoth": "^1.13.0",
+    "sax": "^1.6.1",
     "pdf-parse": "^1.1.1",
     "sql.js": "^1.13.0"
   },

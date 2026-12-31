@@ -1,59 +1,104 @@
-# Refman
+# Refman 0.2.2 user guide
 
-A local Mac workspace for collecting sources, writing notes, checking Griffith APA 7 references, and working with editable text in Microsoft Word.
+[Download for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.2/Refman-0.2.2-mac-arm64.zip) · [Install or update](../../README.md#install-or-update) · [What was tested](TESTING.md)
 
-## Open the app
+## Start an assignment
 
-[Download the Apple Silicon app](https://github.com/moaazEl/refman/releases/download/v0.2.1/Refman-0.2.1-mac-arm64.zip), unzip it and drag Refman.app into Applications. If updating, save your work and quit Refman first. This is an unsigned beta. [Read the installation guide](../../README.md#install-or-update).
+Choose **New project**, give it a name and pick a folder. Each assignment has its own sources, chat, brief and backups. To reopen a project, select its name or click **↗** beside **Project library** and choose the `.refman` folder.
 
-Create a project and choose its folder. Use **Project brief** to save your assignment question, rubric, optional draft, acceptable publication years, and Griffith-specific rules. Keep your source library and Word document together in your usual assignment folder if convenient.
+Choose **Light**, **Dark** or **Follow Mac** at the bottom of the sidebar. Your choice is remembered. Word formatting has separate settings.
 
-## Appearance
+### Fill the brief from an assignment sheet
 
-At the bottom of the sidebar, choose **Follow Mac**, **Light**, or **Dark**. Refman remembers your choice. Follow Mac updates when your system appearance changes. This affects only the organiser; your Word references retain their selected document formatting.
+1. Open **Project brief → Choose file**. Pick a document or screenshot. This step reads it on your Mac.
+2. Choose **Fill from assignment** to send the extracted sheet text or screenshot to ChatGPT. The request excludes your existing project and draft. Remove private information from the sheet first.
+3. Check the question, marking criteria, source requirements, rules and publication years against your sheet. Edit the suggested wording and choose which fields to save. Already populated written fields and the name start unticked. Suggested years may start ticked.
+4. Choose **Apply selected fields**. Cancel closes the review without applying suggestions. The working draft is always preserved. You can type or edit any brief field yourself without ChatGPT.
+
+![Example of reviewing the question, marking weights and rules before applying them](../images/assignment-review.png)
+
+**File limits.** Use a PDF, DOCX, PPTX or TXT file up to 25 MB, or a PNG, JPEG or WebP screenshot up to 15 MB. Refman reads up to 100,000 characters, the first 100 PDF pages or the first 150 slides. For slides, check diagrams and speaker notes separately. Try a screenshot for a scan or image-only slide.
+
+**Date limits.** New projects start with 2019–2026. Set the years required for your own assignment. Both boundaries count. A due date is different from a publication limit. If your sheet uses a relative rule such as “the last five years”, confirm the actual years yourself. An out-of-range source stays in your library.
 
 ## Collect and read
 
-Use **Add source** with a DOI or URL, or add a source manually. Check imported details and their verification evidence. A DOI lookup uses Crossref's actual record; webpages vary in how much reliable metadata they expose. Missing information stays visible. Enter retrieval dates as YYYY-MM-DD, such as 2026-10-05. Choose MIMS Online and eMIMSelite as distinct databases; a specific container name overrides the default. An imported abstract is source material, not an AI summary.
+1. Choose **Sources → Add source**, paste a DOI, PubMed link or public URL and click **Find source**. Alternatively, choose **Add manually**.
+2. Check **Reference details** and **View evidence** against the publication. Confirm names, year, title and publication information. If the record is similar to one already saved, review it before keeping a separate copy.
+3. Open **Notes & reading**. Refman looks for open article text, an abstract, webpage text or a readable PDF during import. Check the label above **Source text / excerpts**. Some results are partial. Confirm that the retrieved text belongs to this source.
+4. For an existing record with a DOI or URL and an empty text field, try **Find reading**. This adds text without replacing reference details or notes. Refman will leave text you enter during the lookup alone.
+5. Keep your ideas and quotations under **My notes**. **Attach file** accepts PDFs, screenshots, Word documents and text files. **Extract source details** can suggest corrections from readable material for your approval.
 
-Attach PDFs, screenshots, text files or Word documents. Add your own notes separately. With ChatGPT connected, **Extract details** proposes metadata supported by supplied material, and **Summarise for essay** uses the project brief to explain relevance, aim, method and findings. Refman does not bypass paywalls or clinical database access: supply the material you can access. GPT replies identify the material available to them.
+**If no text appears**, the publisher may require sign-in or the file may be too large, locked or scanned. Web lookups have time and size limits, including about 3 MB per response. Attach a readable copy you have permission to use, a screenshot or an excerpt. Refman cannot unlock a paywall.
 
-Use the research companion to request citation corrections. Review **Suggested correction** before applying it. Manual metadata edits and citation overrides are also available, and correction history records previous values. Save enduring Griffith exceptions in the Project brief rules as well as the relevant source override.
+**Summarize** uses available evidence and your project brief to suggest essay relevance, possible uses and limitations, plus the aim, method and findings when available. Check whether the answer used only an abstract, a screenshot or a longer text. Verify any claims and quotations against the original. You can edit the summary. If you change it or the source text while a reply is pending, Refman keeps your edits and leaves the reply in chat.
 
-## Citations and references
+## Research companion
 
-Check **Include in references** only for sources used in your essay. Newly added sources start unchecked. Source tracking numbers stay in the organiser and are omitted from the reference list.
+Click **Expand** for more space. Send with **⌘ Enter** or the arrow. Click **Restore** or press **Esc** to return to your source. A source keeps its number when you filter the list or remove a different record. The numbers never appear in your final references.
 
-Use the **All sources** menu to show only included works or the reading list. Search by title, author, editor, journal or DOI. If a combined citation uses an unchecked source, a reminder identifies it by number. Recheck earlier citations after changing the list, especially if two works share the same author and year.
+| Goal | Try this |
+| --- | --- |
+| Compare evidence | “Compare Source 1 and Source 3. What did each study actually measure?” |
+| Import by link | Paste just the DOI or public URL. Review the proposed details and choose **Add source**. |
+| Add from written details | Supply the title, authors, year and publisher and ask chat to add a book. Check the proposal against the book before choosing **Add source**. |
+| Correct a citation | Select that source. Ask chat to check the year against the attached material. Review **Suggested correction** and choose **Apply correction** or **Dismiss**. |
+| Copy an existing source | Click **Duplicate** beside the title or type “Duplicate Source 4”. Check the preview and click **Create copy**. |
 
-The APA preview offers parenthetical and narrative citations, including first-use organisational forms where relevant. Copy them or insert at the current Word selection. The Citations view combines selected sources in APA order. A copy or insertion does not automatically mark a source as used; the inclusion checkbox remains your decision.
+An exact copy keeps the reference details, manual citation wording, reading and links to existing attachments. The copy receives a new number. Its notes, summary and correction history start empty. New records start unticked. If the original changes during review, request a fresh copy.
 
-In **Citations & Word**, the ticks under **Multi-source citation** build one in-text citation. The **Reference list** shows how many sources are included in your saved list. Choose **Add to reference list** to include missing selections, or press **Copy list** and choose **Add and copy**. If you already have entries, **Copy current list** leaves them unchanged. Use **Choose sources** to review or remove entries. Unticking a source in the citation builder clears it from that citation only. Review any publication warnings before continuing.
+### Legislation and court cases
 
-Use **Copy** or **Copy list**, then paste normally in Word (Command–V). Choose **Keep Source Formatting** if Word offers paste options. “Keep Text Only” removes italics. Journal titles and volume numbers carry italics, while article titles and issue numbers stay upright. When a standalone book title replaces an absent author in an in-text citation, the title carries italics and the year stays upright. For group authors, the first-use form has its own Copy button. To italicise part of a manual correction, enable **Use *italics* in manual corrections** and put one asterisk on each side of that part.
+Use **Legislation** for an Act. Under **Reference details → Specialty reference fields**, check the jurisdiction, country and section or subdivision. For another section of the same Act, try “Duplicate Source 4 for section 65”. The new record leaves the previous section’s text, attachments and manual citations with the original. Check the official link and supply the new section’s text if needed. Different legal pinpoints keep the same year without added letters.
 
-Review warnings before copying, exporting, or updating the reference list. For a direct quotation, include its real page or paragraph locator in the editable citation text or source override. Do not use an invented locator.
+![A copy proposal for a new section of a fictional Act in expanded chat](../images/expanded-chat.png)
 
-## Microsoft Word
+Select **Legal case** for a reported judgment. Check the parties, year, reporter abbreviation, volume and first page. For a neutral citation or an unusual legal format, compare the output with your Griffith guidance and use a checked manual correction if needed.
 
-Open your assignment in Word. To create the managed References region, select only the existing reference entries (leave the heading outside the selection), or place the cursor where the entries should go. Choose **Update References** in Refman and review the confirmation. Refman bookmarks that region for later updates. It inserts ordinary editable text, rather than EndNote fields.
+For MIMS, eMIMSelite or UpToDate, choose the appropriate source type. Keep update and access dates separate. Use YYYY-MM-DD for retrieval dates. Save assignment-specific instructions under **Project brief** and any exact citation wording in the source’s **Manual corrections**.
 
-In **Citations**, choose **APA defaults** for 12 pt Times New Roman and double spacing. Choosing Arial, Calibri or Georgia sets 11 pt. Adjust these to your assignment instructions. Refman saves the settings per project. Citation previews, copied citations and Word insertions use that font and size. Reference lists use a half-inch hanging indent and the selected line spacing. Inline insertion preserves the surrounding paragraph layout. Existing text in Word stays as it is until you replace it. See [Griffith APA 7](https://www.griffith.edu.au/library/study/referencing/apa-7) and the [APA formatting checklist](https://apastyle.apa.org/instructional-aids/publication-manual-formatting-checklist.pdf).
+## Warnings
 
-Refman asks before replacing a region you edited manually. Keep lasting reference corrections in Refman so subsequent updates preserve them. macOS may ask you to allow Refman to control Word; that access is required for insertion and updates. **Export Word file** works as a separate reference document.
+![A missing year in red above collapsed amber and blue checks](../images/warnings.png)
 
-**Audit Word** compares recognised citation text with your project sources and selected bibliography. It flags unmatched, ambiguous, excluded and apparently uncited entries. Review the results: a text-pattern audit cannot prove that a source supports an essay claim or recognise every unusual legal/secondary citation.
+- 🔴 **Needs attention** stays visible for important issues such as a missing title, invalid year or a date outside your range. Review these before copying, exporting or updating the reference list.
+- 🟠 **Check** groups details to confirm, such as whether an undated work should use n.d.
+- 🔵 **Optional details** groups routine import notes and lower-priority items such as journal pagination.
+
+Open the amber or blue rows when you are ready. The colours indicate review priority. Your assignment’s referencing requirements still apply.
+
+## Citations and Word
+
+**One source.** In **Citation preview**, copy the reference entry, parenthetical citation or narrative citation. Use the first-use version for a group author when appropriate. **Manual corrections** lets you save exact wording. Enable **Use \*italics\* in manual corrections** and wrap the italicised words in single asterisks. Clear an override to restore automatic formatting. Review previous changes in **Corrections**.
+
+**Several sources.** Choose **Citations & Word → Multi-source citation**. Tick the works to combine in APA order. Use **Copy citation** or **Insert in Word**. Add an appropriate page, paragraph or other locator for a direct quotation.
+
+**The reference list.** Tick **Include** in the library for each work you actually cited. The ticks in the multi-source builder select one citation. They do not automatically change the saved reference list. Use **Add to reference list** or choose **Copy list → Add and copy** for missing selections. **Copy current list** leaves a saved list unchanged. Use **Choose sources** to change the list. Recheck same-author, same-year citations after changing the included works.
+
+**Formatting.** Choose **APA defaults** for 12 pt Times New Roman and double spacing. Arial, Calibri and Georgia default to 11 pt. Reference lists use a half-inch hanging indent. Paste with **⌘V** and choose **Keep Source Formatting** if prompted. Pasting as plain text removes italics. **Export Word file** creates a separate document.
+
+**Updating Word.** Start on a copy of your document. In desktop Word for Mac, select the existing entries only, leaving the heading outside the selection. For a new list, place the cursor below the heading. Choose **Update references in Word** and confirm the destination. Refman remembers this region and asks before replacing entries edited in Word. Keep lasting corrections in Refman too.
+
+**Check document** flags possible missing, ambiguous or uncited entries. Review the results against your assignment and the [Griffith APA 7 guide](https://www.griffith.edu.au/library/study/referencing/apa-7). A citation match cannot establish whether a claim is supported.
 
 ## ChatGPT connection
 
-Live sign-in and AI features are experimental. Connect from the research companion and complete official sign-in in your browser. Refman keeps its own protected sign-in, separate from this desktop coding session. It uses your ChatGPT subscription allowance through the bundled official Codex runtime, with no API key or separate paid API billing. Availability depends on your plan, model access and connection. Only supplied source/context material is sent for these requests; GPT has no browsing or file-editing tools in Refman.
+Click the refresh button beside **Research companion** to connect your own eligible account through the official sign-in. **Signed in to ChatGPT** confirms the login. **ChatGPT replied** confirms a completed request. Your account limits apply. Refman uses the bundled Codex runtime and does not require a separate API key.
 
-## Keep and recover your work
+| Action | Information shared |
+| --- | --- |
+| Open or save a project, organise references or make an exact copy | These actions work locally without sending the project to ChatGPT. |
+| Import a DOI or URL, or choose **Find reading** | The identifier or link goes to public services such as Crossref, Europe PMC, PubMed Central and the source website. |
+| **Fill from assignment** | ChatGPT receives the selected sheet’s extracted text or screenshot. |
+| Source chat, summaries and extraction | ChatGPT can receive the brief including the draft, rules, selected source information, notes and evidence. Chat and extraction may include recent messages. |
+| Ask about numbered sources | Chat includes a short project index, including unticked sources. Up to seven detailed records, including the selected one, share the text limit. Images come from the selected source. |
 
-Each `.refman` project folder contains `project.sqlite`, `project.json`, a readable `project.txt`, original attachments and earlier saved versions. The text file updates after project saves; source notes and forms save automatically. Use **Backups** to restore an earlier version. **Open project** can also restore an exported text or JSON record into a new folder.
+Source requests can use up to 110,000 characters of reading text and up to four readable images of up to 15 MB each. Keep sensitive information out of AI requests. Check your course’s rules before using AI.
 
-Move or back up the entire project folder to retain attachments and history. You can choose a folder inside your existing synced storage and open it on another compatible computer after synchronization finishes. Do not edit the same project on two computers simultaneously. Automatic multi-device merging is future work.
+## Back up or move a project
 
-A lone text file preserves the project records, notes and conversations, but original attached PDFs/images must be copied separately. Recovery reports missing originals rather than pretending they were restored. Do not manually edit the embedded recovery payload in `project.txt`.
+Click **Show project folder**. Your `.refman` folder contains `project.sqlite`, `project.json`, a readable `project.txt`, attachments and previous versions. The text file updates on save and includes your notes and conversations. Keep it private.
 
-[Testing notes](TESTING.md) · [Release notes](RELEASE-NOTES.md)
+Choose **Backups & restore** to recover an earlier version. The arrow beside **Project library** can open a folder or restore a text or JSON backup into a new folder. Keep the companion attachments folder too. A standalone text export cannot reproduce missing PDFs or screenshots.
+
+To move to another compatible Mac, save and close Refman and copy the entire project folder. Let any sync finish before opening the other copy. Avoid editing the same synced project simultaneously.
