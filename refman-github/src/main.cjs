@@ -8,6 +8,7 @@ function checkActive(active){if(store!==active)throw Error('The project changed 
 function needProject(){if(!store?.project)throw Error('Open or create a project first.');}
 async function safeStatus(fn){try{return await fn();}catch(e){return{available:false,message:e.message};}}
 async function save(p){needProject();if(p.id!==store.project.id)throw Error('The active project changed. Reopen the intended project before saving.');const project=await store.save(p);remember();return project;}
+let reviewId=null;
 async function route(action,p={}){switch(action){
 case'boot':return{projects:recent(),project:store?.project||null};
 case'recent':return recent();
@@ -24,6 +25,20 @@ case'combinedRich':needProject();return getCitations().combinedRich?getCitations
 case'copy':clipboard.write(getWord().clipboardPayload(p));return{ok:true};
 case'aiStatus':return getAI().status();
 case'aiLogin':return getAI().login();
+case'cancelReview':if(reviewId===p.token)reviewId=null;return;
+case'aiReview':{
+  needProject();
+  const active=store,target=active.project;
+  if(!p.token||target.id!==p.projectId||p.updatedAt!==target.updatedAt)throw Error('The project changed. Please review again.');
+  if(reviewId)throw Error('A review is already running.');
+  reviewId=p.token;
+  try{
+    const current=()=>reviewId===p.token&&store===active&&store.project.id===target.id;
+    return await require('./review.cjs').check(target,p,getAI(),message=>{
+      if(current())progress({review:p.token,message});
+    },current);
+  }finally{if(reviewId===p.token)reviewId=null;}
+}
 case'chooseAssignment':{
   needProject();
   const active=store,reader=require('./assignment.cjs');
@@ -65,7 +80,7 @@ case'aiChat':{
   if(p.mode==='summary') result.summaryContext=crypto.createHash('sha256').update([target.question,target.rubric,target.draft].join('\n')).digest('hex');
   return result;
 }
-case'applyProposal':{needProject();const proposal=p.proposal;if(!proposal?.sourceId||!proposal.changes)throw Error('No source correction to apply.');const project=structuredClone(store.project),source=project.sources.find(s=>s.id===proposal.sourceId);if(!source)throw Error('The source no longer exists.');const allowed=['type','authors','year','date','title','container','volume','issue','pages','articleNumber','publisher','edition','doi','url','retrieved','abbreviation','jurisdiction','subdivision','country','editors','reportNumber','overrides','missing','verification'];const changes={};for(const[key,value]of Object.entries(proposal.changes))if(allowed.includes(key))changes[key]=value;source.history ||= [];source.history.push({at:new Date().toISOString(),reason:proposal.reason||'GPT correction accepted',before:Object.fromEntries(Object.entries(structuredClone(source)).filter(([key])=>key!=='history')),changes});if(changes.overrides)changes.overrides={...source.overrides,...changes.overrides};Object.assign(source,changes);return save(project);}
+case'applyProposal':{needProject();if(p.projectId&&(p.projectId!==store.project.id||p.updatedAt!==store.project.updatedAt))throw Error('The project changed. Please check again.');const proposal=p.proposal;if(!proposal?.sourceId||!proposal.changes)throw Error('No source correction to apply.');const project=structuredClone(store.project),source=project.sources.find(s=>s.id===proposal.sourceId);if(!source)throw Error('The source no longer exists.');const allowed=['type','authors','year','date','title','container','volume','issue','pages','articleNumber','publisher','edition','doi','url','retrieved','abbreviation','jurisdiction','subdivision','country','editors','reportNumber','overrides','missing','verification'];const changes={};for(const[key,value]of Object.entries(proposal.changes))if(allowed.includes(key))changes[key]=value;source.history ||= [];source.history.push({at:new Date().toISOString(),reason:proposal.reason||'GPT correction accepted',before:Object.fromEntries(Object.entries(structuredClone(source)).filter(([key])=>key!=='history')),changes});if(changes.overrides)changes.overrides={...source.overrides,...changes.overrides};Object.assign(source,changes);return save(project);}
 case'wordStatus':return getWord().status();
 case'wordInsert':return getWord().insert({...store?.project?.wordFormatting,...p});
 case'wordUpdate':{needProject();const active=store;const b=getCitations().bibliography(store.project);if(!b.entries.length)throw Error('Select at least one source for your reference list.');const state=store.project.wordState||{};let result=await getWord().update({...p,text:b.text,html:b.html,expectedHash:state.hash});checkActive(active);if(result.needsConfirmation){const answer=await dialog.showMessageBox(win,{type:'warning',title:'Review Word changes',message:'The References section has manual changes, or needs to be created.',detail:result.message||'Updating will replace only the identified reference content. Keep manual reference corrections in Refman to preserve them.',buttons:['Cancel','Update References'],defaultId:0,cancelId:0});if(answer.response!==1)return{canceled:true};checkActive(active);result=await getWord().update({...p,text:b.text,html:b.html,expectedHash:result.expectedHash||result.hash,confirmed:true});}checkActive(active);if(result.needsConfirmation)throw Error(result.message||'Word changed again. Please review and retry.');if(result.updated===true&&result.hash){const project=structuredClone(store.project);project.wordState={hash:result.hash,document:result.document,at:new Date().toISOString()};await save(project);}return result;}
@@ -75,5 +90,5 @@ case'backups':needProject();return store.backups();
 case'restore':{needProject();const active=store;const answer=await dialog.showMessageBox(win,{type:'question',message:'Restore this earlier version?',detail:'Your current version will be saved before restoring.',buttons:['Cancel','Restore'],cancelId:0,defaultId:0});if(answer.response===0)return null;checkActive(active);const project=await active.restore(p.name);checkActive(active);remember();return project;}
 case'revealProject':needProject();shell.showItemInFolder(path.join(store.folder,'project.txt'));return{ok:true};
 default:throw Error('Unknown action: '+action);}}
-app.whenReady().then(async()=>{fs.mkdirSync(app.getPath('userData'),{recursive:true});win=new BrowserWindow({width:1440,height:920,minWidth:1060,minHeight:720,title:'Refman',backgroundColor:'#f5f3ee',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Refman',submenu:[{role:'about'},{type:'separator'},{role:'quit'}]},{label:'Edit',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},{label:'View',submenu:[{role:'reload'},{role:'toggleDevTools'},{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'}]},{label:'Window',submenu:[{role:'minimize'},{role:'zoom'}]}]));ipcMain.handle('refman',async(event,action,payload)=>{if(event.sender!==win.webContents)throw Error('Untrusted window.');return route(action,payload);});win.webContents.setWindowOpenHandler(({url})=>{if(/^https?:\/\//.test(url))shell.openExternal(url);return{action:'deny'};});win.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith('file://'))event.preventDefault();});if(process.env.REFMAN_TEST_PROJECT){store=new Store(process.env.REFMAN_TEST_PROJECT);await store.open();}await win.loadFile(path.join(__dirname,'index.html'));});
+app.whenReady().then(async()=>{fs.mkdirSync(app.getPath('userData'),{recursive:true});win=new BrowserWindow({width:1440,height:920,minWidth:1060,minHeight:720,title:'Refman',show:false,...(process.platform==='darwin'?{titleBarStyle:'hiddenInset'}:{}),backgroundColor:'#191722',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Refman',submenu:[{role:'about'},{type:'separator'},{role:'quit'}]},{label:'Edit',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},{label:'View',submenu:[{role:'reload'},{role:'toggleDevTools'},{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'}]},{label:'Window',submenu:[{role:'minimize'},{role:'zoom'}]}]));ipcMain.handle('refman',async(event,action,payload)=>{if(event.sender!==win.webContents)throw Error('Untrusted window.');return route(action,payload);});win.webContents.setWindowOpenHandler(({url})=>{if(/^https?:\/\//.test(url))shell.openExternal(url);return{action:'deny'};});win.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith('file://'))event.preventDefault();});if(process.env.REFMAN_TEST_PROJECT){store=new Store(process.env.REFMAN_TEST_PROJECT);await store.open();}await win.loadFile(path.join(__dirname,'index.html'));win.show();});
 app.on('window-all-closed',()=>app.quit());

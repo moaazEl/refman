@@ -1,6 +1,6 @@
 {
   "name": "refman",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "description": "Your personal Griffith APA reference workspace",
   "main": "src/main.cjs",
   "private": true,

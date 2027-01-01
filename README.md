@@ -2,11 +2,26 @@
 
 Organise sources for each assignment, keep your notes beside the readings and paste editable Griffith APA 7 citations and reference lists into Microsoft Word.
 
-**[Download Refman 0.2.2 for Apple Silicon Macs](https://github.com/moaazEl/refman/releases/download/v0.2.2/Refman-0.2.2-mac-arm64.zip)** · [Install or update](#install-or-update) · [User guide](refman-github/docs/USER-GUIDE.md) · [Release notes](https://github.com/moaazEl/refman/releases/tag/v0.2.2)
+**[Download Refman 0.2.4 for Apple Silicon Macs](https://github.com/moaazEl/refman/releases/download/v0.2.4/Refman-0.2.4-mac-arm64.zip)** · [Install or update](#install-or-update) · [User guide](refman-github/docs/USER-GUIDE.md) · [Release notes](https://github.com/moaazEl/refman/releases/tag/v0.2.4)
 
-![Refman 0.2.2 showing a fictional source library, formatted reference, both in-text citations and a sample conversation in dark mode](refman-github/images/refman-dark.png)
+![Refman 0.2.4 showing a fictional source library, formatted reference, both in-text citations and a sample conversation in dark mode](refman-github/images/refman-dark.png)
 
-## What’s new in 0.2.2
+## What’s new in 0.2.4
+
+### Read and write in a quieter workspace
+
+- Choose **Dark** under **Appearance** for plum panels and lavender highlights. **Light** and **Follow Mac** are also available. Your Word font, spacing and citation italics stay the same.
+- Reopen one of the [three most recent projects](refman-github/images/welcome.png). Hide the projects sidebar with the button beside the project title. Choose **Chat** to hide or restore the companion while keeping an unsent draft in the same project. [See the extra writing space](refman-github/images/focus.png).
+- In a new conversation, choose **Connect to my brief** or **Find key points** to draft a question. Edit it and press **⌘ Enter** when you’re ready to send.
+- The source title now has its own line. On small windows, **Notes & reading** and **Citation preview** shorten to **Notes** and **Citation**.
+
+### Get a second opinion on your references
+
+With ChatGPT connected, choose **AI check** above a source or **AI check list** under **Citations & Word**. Check one source, the included list or the whole library. Click **Run check**, compare the evidence and decide whether to apply each suggestion. Refman keeps your manual citation wording.
+
+[See an example of a year mismatch](refman-github/images/ai-review.png). **Automatically check** is off by default. Turn it on for the current project to flag possible mistakes after edits and before copying, exporting or updating your reference list. It resets when you switch or reopen a project. Checks use your ChatGPT allowance and can miss errors. [What gets shared](refman-github/docs/USER-GUIDE.md#chatgpt-connection).
+
+## Working on an assignment
 
 ### Fill your project brief from an assignment sheet
 
@@ -22,7 +37,7 @@ Paste a DOI, PubMed link or public URL into **Add source**. Refman looks for ope
 
 ### Give chat more room and work by source number
 
-Click **Expand** beside **Research companion**. Press **⌘ Enter** to send and **Esc** or **Restore** to return to the editor. The source numbers stay the same when you search or filter the library.
+Click the **Expand chat** icon beside **Research companion**. Press **⌘ Enter** to send and **Esc** or the **Restore sidebar** icon to return to the editor. The source numbers stay the same when you search or filter the library.
 
 | Try this | What happens |
 | --- | --- |
@@ -50,8 +65,8 @@ Lower-priority items won’t interrupt reference-list actions. Review any detail
 
 1. Open **Apple menu → About This Mac** and check for an Apple M-series chip. This download supports Apple Silicon Macs only.
 2. **Updating?** Save your work, back up each complete `.refman` project folder and quit Refman with **⌘Q**.
-3. [Download the app ZIP](https://github.com/moaazEl/refman/releases/download/v0.2.2/Refman-0.2.2-mac-arm64.zip), double-click it and open the **Refman 0.2.2** folder. Drag **Refman.app** into **Applications**. Choose **Replace** if you are updating an existing copy there.
-4. Launch Refman from Applications. Choose **New project** or click the arrow beside **Project library** to open an existing `.refman` folder.
+3. [Download the app ZIP](https://github.com/moaazEl/refman/releases/download/v0.2.4/Refman-0.2.4-mac-arm64.zip), double-click it and open the **Refman 0.2.4** folder. Drag **Refman.app** into **Applications**. Choose **Replace** if you are updating an existing copy there.
+4. Launch Refman from Applications. Choose **New project** or **Open project** to open an existing `.refman` folder.
 
 This beta is unsigned and has not been notarised by Apple. If macOS blocks the first launch, consult [Apple’s guidance](https://support.apple.com/en-au/102445) and proceed only if you trust the download. Stop if macOS reports damage or malware.
 
@@ -71,7 +86,7 @@ Use **Manual corrections** for exceptions. Check the [Griffith APA 7 guide](http
 - **Local projects.** Notes, sources, chat history, readable backups and attachments live in the project folder. Keep the entire folder when moving to another Mac. Avoid editing one synced project on two computers at once.
 - **Public lookups.** DOI and URL imports can contact Crossref, Europe PMC, PubMed Central and publisher websites. Simple duplicate commands work locally.
 - **Optional AI.** Connect your own eligible ChatGPT account using the refresh button beside **Research companion**. Your plan allowance applies. Refman requires no separate API key. You can organise, cite, back up and use Word without ChatGPT.
-- **What AI receives.** Choosing an assignment file reads it locally. **Fill from assignment** sends the extracted text or screenshot. Source chat can share your brief and draft, selected notes and evidence, recent messages, a source index including unticked records and text for sources you mention. Remove sensitive details first. [Read the sharing details](refman-github/docs/USER-GUIDE.md#chatgpt-connection).
+- **What AI receives.** Choosing an assignment file reads it locally. **Fill from assignment** sends the extracted text or screenshot. Source chat can share your brief and draft, selected notes and evidence, recent messages, a source index including unticked records and text for sources you mention. Reference checks share citation data, saved evidence, short reading excerpts, rules and year limits. Remove sensitive details first. [Read the sharing details](refman-github/docs/USER-GUIDE.md#chatgpt-connection).
 
 ## Help and development
 

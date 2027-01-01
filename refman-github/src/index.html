@@ -9,36 +9,84 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-panel" viewBox="0 0 24 24"><path d="M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1Z M9 4v16"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 12c0 4.4-3.8 8-8.5 8-1.5 0-2.8-.3-4-.9L3 21l1.6-4.8A7.6 7.6 0 0 1 3.5 12c0-4.4 3.8-8 8.5-8s8.5 3.6 8.5 8ZM8.5 10.5h7M8.5 14h4"/></symbol>
+    <symbol id="i-sources" viewBox="0 0 24 24"><path d="M4 4v16 M9 4v16 M14 5l6 14 M4 8h5"/></symbol>
+    <symbol id="i-quotes" viewBox="0 0 24 24"><path d="M4 6h6v7a6 6 0 0 1-6 6l3-6H4Z M14 6h6v7a6 6 0 0 1-6 6l3-6h-3Z"/></symbol>
+    <symbol id="i-brief" viewBox="0 0 24 24"><path d="M14 3H6q-1 0-1 1v16q0 1 1 1h12q1 0 1-1V8l-5-5ZM14 3v5h5 M9 12h6m-6 4h4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V6q0-1 1-1h5l2 2h9q1 0 1 1v11q0 1-1 1H4q-1 0-1-1Z M3 10h18"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 18V6q0-1 1-1h5l2 2h8q1 0 1 1v1 M3 19h16l3-8H6l-3 8Z"/></symbol>
+    <symbol id="i-backup" viewBox="0 0 24 24"><path d="M3 4v6h6 M3.6 9a9 9 0 1 1 .4 7M12 7v5l3 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v12H9z M5 15H4V3h11v2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M10 4Q9 11 2 12q7 1 8 9 1-8 8-9-7-1-8-8ZM19 2v6m-3-3h6"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 4v6h-6 M20 10a8 8 0 1 0 0 5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><path d="M20 10h-6V4m0 6 6-6M10 20v-6H4m6 0-6 6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  </svg>
+  <template id="project-symbol"><svg class="glyph folder" aria-hidden="true"><use href="#i-folder"/></svg></template>
   <div class="app-shell">
-    <aside class="sidebar">
+    <aside id="project-sidebar" class="sidebar">
       <div class="brand"><span class="brand-mark">r.</span><div>refman<span>Research, assembled.</span></div></div>
-      <button id="create-project" class="primary wide"><span>＋</span> New project</button>
-      <div class="section-label">PROJECT LIBRARY <button id="open-project" class="icon-button" title="Open a project folder" aria-label="Open a project folder">↗</button></div>
+      <button id="create-project" class="secondary wide"><svg class="glyph plus" aria-hidden="true"><use href="#i-plus"/></svg>New project</button>
+      <div class="section-label">PROJECTS <button id="open-project" class="icon-button" title="Open a project folder" aria-label="Open a project folder"><svg class="glyph open" aria-hidden="true"><use href="#i-open"/></svg></button></div>
       <nav id="projects" aria-label="Projects"></nav>
       <div class="sidebar-bottom">
         <label class="appearance-control" for="appearance">Appearance<select id="appearance"><option value="system">Follow Mac</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-        <div class="local-badge"><span class="status-dot"></span> Your library stays on this Mac</div>
-        <button id="backup-open" class="quiet wide">↶ &nbsp; Backups & restore</button>
-        <button id="reveal-project" class="quiet wide">▱ &nbsp; Show project folder</button>
+        <div class="local-badge"><span class="status-dot"></span> Stored on this Mac</div>
+        <button id="backup-open" class="quiet wide"><svg class="glyph backup" aria-hidden="true"><use href="#i-backup"/></svg>Backups & restore</button>
+        <button title="Show project folder in Finder" id="reveal-project" class="quiet wide"><svg class="glyph folder" aria-hidden="true"><use href="#i-folder"/></svg>Project folder</button>
       </div>
     </aside>
     <main>
       <header class="topbar">
-        <div><div class="eyebrow">YOUR RESEARCH WORKSPACE</div><h1 id="project-title">Welcome to Refman</h1></div>
-        <div class="top-actions"><span id="save-status" class="save-status" role="status">Local-first research</span><button id="save-project" class="secondary">Save now</button></div>
+        <button id="toggle-projects" class="icon-button" aria-label="Hide projects" aria-expanded="true" aria-controls="project-sidebar" title="Hide projects"><svg class="glyph panel" aria-hidden="true"><use href="#i-panel"/></svg></button>
+        <h1 id="project-title">Welcome to Refman</h1>
+        <div class="top-actions"><span id="save-status" class="save-status" role="status">Local-first research</span><button id="save-project" class="secondary"><svg class="glyph save" aria-hidden="true"><use href="#i-save"/></svg>Save now</button></div>
       </header>
       <nav class="tabs" aria-label="Workspace views">
-        <button class="tab active" data-view="library">Sources <span id="source-count">0</span></button>
-        <button class="tab" data-view="citations">Citations & Word</button>
-        <button class="tab" data-view="brief">Project brief</button>
+        <button class="tab active" data-view="library"><svg class="glyph sources" aria-hidden="true"><use href="#i-sources"/></svg>Sources <span id="source-count">0</span></button>
+        <button class="tab" data-view="citations"><svg class="glyph quotes" aria-hidden="true"><use href="#i-quotes"/></svg>Citations & Word</button>
+        <button class="tab" data-view="brief"><svg class="glyph brief" aria-hidden="true"><use href="#i-brief"/></svg>Project brief</button>
+        <button id="toggle-companion" title="Hide chat" class="icon-button" aria-label="Hide chat" aria-expanded="true" aria-controls="companion"><svg class="glyph chat" aria-hidden="true"><use href="#i-chat"/></svg>Chat</button>
       </nav>
       <div id="recovery-warning" class="warning-strip recovery-warning" role="status" hidden></div>
-      <div id="empty-project" class="welcome"><div class="welcome-icon">r.</div><div class="eyebrow">A CLEARER PATH FROM READING TO WRITING</div><h2>Give your research a home.</h2><p>Collect sources, keep your thinking beside them, and bring a consistent reference list into Word.</p><button id="welcome-create" class="primary">Create your first project <span>↗</span></button><div class="welcome-features"><span>◉ &nbsp; Local project folders</span><span>✓ &nbsp; APA 7 citations</span><span>✦ &nbsp; GPT research companion</span></div></div>
+      <div id="empty-project" class="welcome">
+        <div class="welcome-content">
+          <svg class="book-art" viewBox="0 0 248 128" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path fill="var(--selected)" d="M124 108Q98 95 43 108l-7-60q43-8 88 12 41-20 88-12l-7 60q-54-13-81 0Z"/>
+              <path fill="var(--paper)" d="M124 107Q97 86 50 99l-5-59q48-5 79 19 31-24 79-19l-5 59q-47-13-74 8Z"/>
+              <path fill="var(--tint)" d="M124 106Q98 80 59 85l-3-58q47 0 68 31 25-30 68-31l-3 58q-39-5-65 21Z"/>
+              <path fill="none" d="M124 58v48M70 43q26 1 42 18m-41-7q26 2 41 18M72 65q17 0 29 9m35-13q15-16 42-18m-42 29q15-16 41-18m-41 29q10-11 28-15"/>
+              <path fill="currentColor" d="M155 33v29l7-7 7 2V29l-14 4Z"/>
+              <path fill="var(--accent)" d="M123 8q1 15 13 16-12 1-13 16-1-15-13-16 12-1 13-16Zm95 10q1 9 8 10-7 1-8 10-1-9-8-10 7-1 8-10Z"/>
+              <path d="M23 33v10m-5-5h10m196 36v12m-6-6h12M86 11v8m-4-4h8" />
+            </g>
+          </svg>
+          <h2 id="welcome-title">Start a research project</h2>
+          <p id="welcome-description">Collect readings, take notes and build your APA 7 reference list for Word.</p>
+          <div id="recent-projects" hidden>
+            <h3 class="eyebrow">RECENT PROJECTS</h3>
+            <div id="recent-choices"></div>
+          </div>
+          <div class="button-row">
+            <button id="welcome-create" class="primary"><svg class="glyph plus" aria-hidden="true"><use href="#i-plus"/></svg>New project</button>
+            <button id="welcome-open" class="secondary"><svg class="glyph open" aria-hidden="true"><use href="#i-open"/></svg>Open project</button>
+          </div>
+        </div>
+      </div>
       <section id="workspace" hidden>
         <section id="library-view" class="view active">
           <div class="source-panel">
-            <div class="panel-heading"><div><h2>Source library</h2><p id="included-count">0 included in bibliography</p></div><button id="add-source" class="primary small">＋ Add source</button></div>
-            <label class="search-box"><span>⌕</span><input id="source-search" placeholder="Search title, author, or notes" aria-label="Search sources"></label>
+            <div class="panel-heading"><div><h2>Source library</h2><p id="included-count">0 included in bibliography</p></div><button id="add-source" class="primary small"><svg class="glyph plus" aria-hidden="true"><use href="#i-plus"/></svg>Add source</button></div>
+            <label class="search-box"><svg class="glyph search" aria-hidden="true"><use href="#i-search"/></svg><input id="source-search" placeholder="Search sources…" aria-label="Search sources"></label>
             <div class="source-list-heading">
               <select id="source-filter" aria-label="Filter sources">
                 <option value="all">All sources</option><option value="included">Included</option><option value="saved">Reading list</option>
@@ -46,13 +94,22 @@
               <span>INCLUDE</span>
             </div>
             <div id="sources" class="source-list"></div>
-            <div class="panel-foot">Tick sources to include them in References.</div>
+            <div class="panel-foot">Tick to include in References</div>
           </div>
-          <div id="source-empty" class="source-empty"><span class="large-icon">▤</span><h2>A place for every source.</h2><p>Add a DOI, URL, or a manual reference to start your library. Attach readings and keep notes alongside each source.</p><button id="empty-add" class="secondary">＋ Add a source</button></div>
+          <div id="source-empty" class="source-empty"><span class="large-icon"><svg class="glyph sources" aria-hidden="true"><use href="#i-sources"/></svg></span><h2>A place for every source.</h2><p>Add a DOI, URL, or a manual reference to start your library. Attach readings and keep notes alongside each source.</p><button id="empty-add" class="secondary">＋ Add a source</button></div>
           <article id="source-detail" class="detail-panel" hidden>
-            <div class="detail-heading"><div><div id="source-label" class="eyebrow">SOURCE 01</div><h2 id="source-title">Untitled source</h2><p id="source-byline"></p></div><div class="record-tools"><button class="secondary small" id="duplicate-source" title="Review a copy of this source">Duplicate</button><button id="source-menu" class="icon-button" title="Delete this source" aria-label="Delete this source">×</button></div></div>
+            <div class="detail-heading">
+              <div class="record-tools">
+                <div id="source-label" class="eyebrow">SOURCE 01</div>
+                <button id="review-source" class="text-button" hidden>✦ AI check</button>
+                <button class="text-button" id="duplicate-source" title="Review a copy of this source"><svg class="glyph copy" aria-hidden="true"><use href="#i-copy"/></svg>Duplicate</button>
+                <button id="source-menu" class="icon-button" title="Delete this source" aria-label="Delete this source"><svg class="glyph trash" aria-hidden="true"><use href="#i-trash"/></svg></button>
+              </div>
+              <h2 id="source-title">Untitled source</h2><p id="source-byline"></p>
+            </div>
             <div id="source-warnings" class="warning-strip" hidden></div>
-            <nav class="detail-tabs" aria-label="Source details"><button class="active" data-detail="metadata">Reference details</button><button data-detail="reading">Notes & reading</button><button data-detail="preview">Citation preview</button><button data-detail="history">Corrections</button></nav>
+            <div id="source-review-bar" class="review-bar" hidden><span id="source-review-hint" role="status"></span></div>
+            <nav class="detail-tabs" aria-label="Source details"><button class="active" data-detail="metadata" aria-label="Reference details">Details</button><button data-detail="reading" aria-label="Notes & reading">Notes<span> & reading</span></button><button data-detail="preview" aria-label="Citation preview">Citation<span> preview</span></button><button data-detail="history">Corrections</button></nav>
             <div class="detail-scroll">
               <form id="metadata-form" class="detail-page active" data-page="metadata" autocomplete="off">
                 <div class="form-grid"><label>Source type<select name="type"><option value="journal">Journal article</option><option value="book">Book</option><option value="chapter">Book chapter</option><option value="webpage">Webpage</option><option value="report">Report</option><option value="thesis">Thesis / dissertation</option><option value="conference">Conference paper</option><option value="newspaper">Newspaper article</option><option value="clinical">Clinical database</option><option value="uptodate">UpToDate</option><option value="emims">eMIMSelite</option><option value="mims">MIMS Online</option><option value="legislation">Legislation</option><option value="bill">Bill</option><option value="case">Legal case</option><option value="cochrane">Cochrane review</option><option value="other">Other</option></select></label><label>Publication year<input name="year" placeholder="2024 or n.d."></label><label class="span-2">Full publication date <span class="field-hint">For webpages, reports, and news</span><input name="date" placeholder="YYYY-MM-DD or YYYY-MM"></label><label class="span-2">Title<textarea name="title" rows="2" placeholder="Full title, in sentence case"></textarea></label><label class="span-2">Authors <span class="field-hint">One per line: Family, Given · Organization: =Name</span><textarea name="authorsText" rows="3" placeholder="Smith, Jane&#10;=World Health Organization"></textarea></label><label class="span-2">Journal, website, database or book title<input name="container" placeholder="Publication or container title"></label><label>Volume<input name="volume"></label><label>Issue<input name="issue"></label><label>Pages<input name="pages" placeholder="21–34"></label><label>Article number<input name="articleNumber" placeholder="e12345"></label><label>Edition<input name="edition" placeholder="2nd"></label><label class="span-2">Publisher<input name="publisher"></label><label class="span-2">DOI<input name="doi" placeholder="10.xxxx/xxxxx"></label><label class="span-2">URL<input name="url" placeholder="https://"></label><label class="span-2">Retrieval date <span class="field-hint">Only when needed for changing content</span><input name="retrieved" placeholder="YYYY-MM-DD"></label></div>
@@ -60,21 +117,32 @@
                 <details class="extra-fields"><summary>Specialty reference fields</summary><div class="form-grid"><label>Abbreviation<input name="abbreviation" placeholder="Group author abbreviation"></label><label>Jurisdiction<input name="jurisdiction" placeholder="e.g. Cth, Qld"></label><label>Country <input name="country" placeholder="e.g. Australia"></label><label>Section / subdivision<input name="subdivision" placeholder="e.g. s 12"></label><label>Publication status<select name="publicationStatus"><option value="">Unspecified</option><option value="advance-online">Advance online publication</option></select></label><label>Work description<input name="description" placeholder="e.g. Doctoral dissertation"></label><label>Awarding institution<input name="institution"></label><label>Conference location<input name="location"></label><label>Report / case number<input name="reportNumber"></label><label class="span-2">Editors <span class="field-hint">One per line: Family, Given</span><textarea name="editorsText" rows="2"></textarea></label></div></details>
               </form>
               <div class="detail-page" data-page="reading"><label>My notes<textarea id="source-notes" rows="6" placeholder="Your argument, useful quotes, page numbers, and questions…"></textarea></label><div class="label-action"><label for="source-summary">GPT summary <span class="field-hint">Editable; verify against your source</span></label><button id="summarize" class="secondary small">✦ Summarize</button></div><div id="summary-warning" class="warning-strip" role="status" hidden></div><textarea id="source-summary" rows="6" placeholder="A summary of this source"></textarea><p id="reading-basis" class="muted" role="status"></p><div class="label-action"><label for="source-content">Source text / excerpts</label><button id="find-reading" class="secondary small" hidden>Find reading</button></div><textarea id="source-content" rows="7" placeholder="Paste source text here for GPT to work from. Attachments are stored with your project."></textarea><div class="label-action"><h3>Attachments</h3><div class="button-row"><button id="extract-details" class="secondary small">✦ Extract source details</button><button id="attach" class="secondary small">＋ Attach file</button></div></div><div id="attachments"></div></div>
-              <div class="detail-page" data-page="preview"><div class="label-action"><h3>APA 7 preview</h3><button id="refresh-preview" class="secondary small">Refresh</button></div><div class="reference-card"><div class="eyebrow">REFERENCE LIST ENTRY</div><div id="reference-preview" class="reference-text">Select Refresh to format this source.</div><button id="copy-reference" class="text-button">Copy reference ↗</button></div><div class="citation-grid"><div><div class="eyebrow">PARENTHETICAL</div><p id="parenthetical-preview">—</p><button id="copy-parenthetical" class="text-button">Copy ↗</button></div><div><div class="eyebrow">NARRATIVE</div><p id="narrative-preview">—</p><button id="copy-narrative" class="text-button">Copy ↗</button></div></div><div id="first-citations" class="editor-note" hidden></div><h3 class="spaced">Manual corrections</h3><p class="muted">Use an override when the generated wording needs a correction. Clear it to return to automatic formatting.</p><label><input type="checkbox" id="override-italics"> Use *italics* in manual corrections</label><label>Reference entry override<textarea id="override-reference" rows="4" placeholder="Leave blank to use automatic formatting"></textarea></label><label>Parenthetical override<input id="override-parenthetical" placeholder="(Author, 2024)"></label><label>Narrative override<input id="override-narrative" placeholder="Author (2024)"></label></div>
+              <div class="detail-page" data-page="preview"><div class="label-action"><h3>APA 7 preview</h3><button id="refresh-preview" class="secondary small">Refresh</button></div><div class="reference-card"><div class="eyebrow">REFERENCE LIST ENTRY</div><div id="reference-preview" class="reference-text">Select Refresh to format this source.</div><button id="copy-reference" class="text-button"><svg class="glyph copy" aria-hidden="true"><use href="#i-copy"/></svg>Copy reference</button></div><div class="citation-grid"><div><div class="eyebrow">PARENTHETICAL</div><p id="parenthetical-preview">—</p><button id="copy-parenthetical" class="text-button"><svg class="glyph copy" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div><div><div class="eyebrow">NARRATIVE</div><p id="narrative-preview">—</p><button id="copy-narrative" class="text-button"><svg class="glyph copy" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div></div><div id="first-citations" class="editor-note" hidden></div><h3 class="spaced">Manual corrections</h3><p class="muted">Use an override when the generated wording needs a correction. Clear it to return to automatic formatting.</p><label><input type="checkbox" id="override-italics"> Use *italics* in manual corrections</label><label>Reference entry override<textarea id="override-reference" rows="4" placeholder="Leave blank to use automatic formatting"></textarea></label><label>Parenthetical override<input id="override-parenthetical" placeholder="(Author, 2024)"></label><label>Narrative override<input id="override-narrative" placeholder="Author (2024)"></label></div>
               <div class="detail-page" data-page="history"><h3>Correction history</h3><p class="muted">Saved metadata changes and GPT corrections are kept with this source.</p><div id="source-history"></div></div>
             </div>
             <footer class="detail-footer"><div class="verification-summary"><span id="source-verification">Editable source record</span><button id="view-evidence" class="text-button" hidden>View evidence ↗</button></div><button id="source-save" class="secondary small">Save changes</button></footer>
           </article>
-          <aside class="gpt-panel" aria-label="Research companion">
-            <div class="gpt-heading"><div><h2>Research companion</h2><p id="ai-status" role="status">Checking sign-in…</p></div>
-              <button id="ai-login" class="icon-button" title="Connect or refresh ChatGPT" aria-label="Connect or refresh GPT status">↻</button>
-              <button id="expand-chat" class="icon-button" title="Expand chat" aria-label="Expand chat" aria-pressed="false">Expand</button></div>
+          <aside id="companion" class="gpt-panel" aria-label="Research companion">
+            <div class="gpt-heading"><div><h2><svg class="glyph star" aria-hidden="true"><use href="#i-star"/></svg>Research companion</h2><p id="ai-status" role="status">Checking sign-in…</p></div>
+              <button id="ai-login" class="icon-button" title="Connect or refresh ChatGPT" aria-label="Connect or refresh GPT status"><svg class="glyph reload" aria-hidden="true"><use href="#i-reload"/></svg></button>
+              <button id="expand-chat" class="icon-button" title="Expand chat" aria-label="Expand chat" aria-pressed="false"><svg class="glyph expand" aria-hidden="true"><use href="#i-expand"/></svg><svg class="glyph restore" aria-hidden="true"><use href="#i-restore"/></svg></button></div>
             <div class="gpt-context" id="chat-context">PROJECT CONTEXT</div>
+            <template id="chat-start">
+              <div class="chat-intro">
+                <svg class="glyph star" aria-hidden="true"><use href="#i-star"/></svg>
+                <h3>Work with your sources</h3>
+                <p>Ask about a reading or paste a DOI to add a reference. You review every change.</p>
+                <div class="chat-starters" aria-label="Suggested questions">
+                  <button type="button" data-question="How does this source relate to my research question?">Connect to my brief</button>
+                  <button type="button" data-question="What are the main findings and limitations of this source?">Find key points</button>
+                </div>
+              </div>
+            </template>
             <div id="chat-messages" class="chat-messages" role="log"></div>
             <div id="proposal" class="proposal" hidden><h3>Suggested correction</h3><pre id="proposal-content"></pre>
               <div class="button-row"><button id="apply-proposal" class="primary small">Apply correction</button><button id="dismiss-proposal" class="text-button">Dismiss</button></div></div>
             <form id="chat-form" class="chat-composer"><textarea id="chat-input" rows="3" placeholder="Ask about a source or add a reference…" aria-label="Message GPT"></textarea>
-              <div><span id="chat-scope">Project sources · ⌘ Enter to send</span><button id="chat-send" class="primary small" type="submit" aria-label="Send message">↑</button></div></form>
+              <div><span id="chat-scope">Project sources · ⌘ Enter to send</span><button id="chat-send" class="primary small" type="submit" aria-label="Send message"><svg class="glyph send" aria-hidden="true"><use href="#i-send"/></svg></button></div></form>
           </aside>
         </section>
         <section id="citations-view" class="view"><div class="citation-workspace"><div class="section-intro"><h2>Citations &amp; references</h2></div><div class="two-column"><section class="surface"><div class="label-action"><h3>Multi-source citation</h3><span class="pill">APA 7</span></div><p class="muted">Tick sources to build one in-text citation.</p><div id="citation-sources" class="citation-source-list"></div><div id="inclusion-notice" hidden>
@@ -82,9 +150,10 @@
               <button id="add-selection" class="secondary small">Add to reference list</button>
             </div><div class="combined-output" id="combined-output">Select sources above.</div><div class="button-row"><button id="copy-combined" class="secondary">Copy citation</button><button id="insert-combined" class="primary">Insert in Word ↗</button></div></section><section class="surface"><div class="label-action"><h3>Reference list</h3><button id="refresh-bibliography" class="text-button">Refresh ↻</button></div><div class="reference-controls">
               <span id="list-count" role="status">No sources included</span>
+              <button id="review-list" class="text-button" hidden>✦ AI check list</button>
               <button id="manage-list" class="text-button">Choose sources</button>
             </div><div id="bibliography-preview" class="bibliography-preview">Your reference list will appear here.</div><div id="bibliography-warnings" class="bibliography-warnings" role="status" hidden></div><div class="button-row"><button id="copy-bibliography" class="secondary">Copy list</button><button id="export-docx" class="secondary">Export Word file</button></div></section></div><section class="surface word-surface"><div><div class="eyebrow">MICROSOFT WORD</div><h3>Word formatting</h3><p class="muted" id="word-status">Checking Word…</p></div><div class="word-options"><button class="secondary small" id="apa-defaults" title="Times New Roman, 12 pt, double spacing">APA defaults</button><label>Font<select id="word-font"><option selected>Times New Roman</option><option>Georgia</option><option>Aptos</option><option>Arial</option><option>Calibri</option></select></label><label>Size<select id="word-size"><option value="12">12 pt</option><option value="11">11 pt</option><option value="10">10 pt</option></select></label><label>Spacing<select id="word-spacing"><option value="2">Double</option><option value="1.5">1.5</option><option value="1">Single</option></select></label></div><div class="button-row"><button id="audit-word" class="secondary">Check document</button><button id="update-word" class="primary">Update references in Word ↗</button></div></section><div id="word-report" class="surface" hidden></div></div></section>
-        <section id="brief-view" class="view"><div class="brief-workspace"><div class="section-intro"><div class="eyebrow">KEEP THE BIG PICTURE CLOSE</div><h2>Your project brief.</h2><p>Your companion uses this context to make its responses relevant to your work.</p></div><section id="sheet-box" class="surface">
+        <section id="brief-view" class="view"><div class="brief-workspace"><div class="section-intro"><div class="eyebrow">ASSIGNMENT</div><h2>Project brief</h2><p>Your companion uses this context to make its responses relevant to your work.</p></div><section id="sheet-box" class="surface">
             <div><h3>Start with your assignment sheet</h3><p id="sheet-info">Choose a PDF, Word document, PowerPoint, text file or screenshot.</p></div>
             <div class="button-row"><button class="secondary" id="choose-sheet">Choose file</button><button class="primary" id="fill-sheet" disabled>✦ Fill from assignment</button></div>
             <small>Only the selected sheet is sent to ChatGPT when you click Fill. Review the suggested changes before saving.</small>
@@ -113,7 +182,24 @@
     <div id="sheet-warnings"></div><div id="sheet-fields"></div>
     <div class="dialog-actions"><button class="secondary dialog-close">Cancel</button><button class="primary" id="apply-sheet">Apply selected fields</button></div>
   </dialog>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <div class="dialog-heading"><div><div class="eyebrow">SECOND OPINION</div><h2 id="review-title">AI reference check</h2></div>
+      <button id="close-review" class="icon-button" aria-label="Close AI check">×</button></div>
+    <div id="review-options">
+      <label>What should ChatGPT check?
+        <select id="review-scope"><option value="source">Selected source</option><option value="list">Included reference list</option><option value="library">All project sources</option></select>
+      </label>
+      <p id="review-coverage"></p>
+      <p class="muted">Shares reference details, citation previews, imported evidence, short reading excerpts, project rules and year limits. Your draft, notes, chat history and attachment files stay out of this request. Uses your ChatGPT allowance.</p>
+    </div>
+    <label class="review-switch"><input id="review-auto" type="checkbox"><span>Automatically check new or edited sources and the list before use
+      <small>For this open project only. Checks run after a pause and before list copy, export or Word updates. Changes always require your approval.</small></span></label>
+    <p id="review-status" role="status"></p>
+    <div id="review-results"></div>
+    <div class="dialog-actions"><button class="secondary" id="review-done">Close</button><button class="primary" id="start-review">Run check</button></div>
+  </dialog>
   <script src="warnings.js"></script>
+  <script src="review-ui.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

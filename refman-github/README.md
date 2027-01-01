@@ -1,14 +1,16 @@
 # Refman for Mac
 
-**[Download Refman 0.2.2 for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.2/Refman-0.2.2-mac-arm64.zip)** · [Install or update](../README.md#install-or-update) · [User guide](docs/USER-GUIDE.md) · [Release notes](docs/RELEASE-NOTES.md)
+**[Download Refman 0.2.4 for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.4/Refman-0.2.4-mac-arm64.zip)** · [Install or update](../README.md#install-or-update) · [User guide](docs/USER-GUIDE.md) · [Release notes](docs/RELEASE-NOTES.md)
 
 Keep an assignment’s sources, notes and citations in one project. Choose which sources appear in your Griffith APA 7 reference list, then paste editable references into Word.
 
-## Try the new features in 0.2.2
+## Try the new features in 0.2.4
 
+- **Choose a workspace.** Try the new purple **Dark** appearance, reopen a recent project, or hide the sidebar and **Chat** for more space. The controls return without losing an unsent question in that project.
+- **Review possible mistakes.** When connected to ChatGPT, use **AI check** or **AI check list** for a source, the included list or the library. You decide which changes to apply. Automatic checks are optional and last only for the open project. [How checking works](docs/USER-GUIDE.md#optional-ai-checks).
 - **Start from an assignment sheet.** In **Project brief**, choose a PDF, Word file, PowerPoint, text file or screenshot. Click **Fill from assignment**, check the suggested question, marking criteria, rules and publication years, then apply the fields you want. Your draft stays untouched.
 - **Find the reading.** Add a DOI, PubMed link or public URL. Check **Notes & reading** for article text or an abstract. **Find reading** retries an existing record with a link and an empty text field. Attach a readable copy if public access is limited.
-- **Use the wider chat.** Click **Expand**. Ask about “Source 4” even when another record is selected. Paste a DOI or describe a new book, review the details and click **Add source**. Press Escape or **Restore** to return.
+- **Use the wider chat.** Click the **Expand chat** icon. Ask about “Source 4” even when another record is selected. Paste a DOI or describe a new book, review the details and click **Add source**. Press Escape or the **Restore sidebar** icon to return.
 - **Make a separate record.** Use **Duplicate** or type “Duplicate Source 4 for section 65” for an Act. Review the link and new section before choosing **Create copy**. The original is preserved and the new entry starts unticked. Separate legal pinpoints keep the same year.
 - **Focus on important warnings.** Red **Needs attention** stays visible. Amber **Check** and blue **Optional details** are collapsed until you need them. Only red bibliography warnings interrupt reference-list actions.
 

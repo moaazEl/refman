@@ -1,12 +1,14 @@
-# Refman 0.2.2 user guide
+# Refman 0.2.4 user guide
 
-[Download for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.2/Refman-0.2.2-mac-arm64.zip) · [Install or update](../../README.md#install-or-update) · [What was tested](TESTING.md)
+[Download for Apple Silicon](https://github.com/moaazEl/refman/releases/download/v0.2.4/Refman-0.2.4-mac-arm64.zip) · [Install or update](../../README.md#install-or-update) · [What was tested](TESTING.md)
 
 ## Start an assignment
 
-Choose **New project**, give it a name and pick a folder. Each assignment has its own sources, chat, brief and backups. To reopen a project, select its name or click **↗** beside **Project library** and choose the `.refman` folder.
+Choose **New project**, give it a name and pick a folder. Each assignment has its own sources, chat, brief and backups. To reopen a project, select its name or click the folder icon beside **Projects** and choose the `.refman` folder.
 
-Choose **Light**, **Dark** or **Follow Mac** at the bottom of the sidebar. Your choice is remembered. Word formatting has separate settings.
+Choose **Light**, **Dark** or **Follow Mac** at the bottom of the sidebar. Your choice is remembered. Word formatting has separate settings. **Dark** uses plum backgrounds, lavender controls and lighter reading areas.
+
+The welcome screen lists up to three recent projects. Click **Open project** to browse for another one. Click the sidebar icon beside the title to hide or restore projects. **Chat** hides or shows the research companion. Hiding chat keeps the draft in the current project. Finish or copy any unsent message before switching projects. On a narrow screen, use **Notes** for **Notes & reading** and **Citation** for **Citation preview**.
 
 ### Fill the brief from an assignment sheet
 
@@ -35,7 +37,7 @@ Choose **Light**, **Dark** or **Follow Mac** at the bottom of the sidebar. Your 
 
 ## Research companion
 
-Click **Expand** for more space. Send with **⌘ Enter** or the arrow. Click **Restore** or press **Esc** to return to your source. A source keeps its number when you filter the list or remove a different record. The numbers never appear in your final references.
+In a new chat with a source selected, choose a suggested question to fill the composer. Nothing is sent until you press send. Click the **Expand chat** icon for more space. Send with **⌘ Enter** or the arrow. Click the **Restore sidebar** icon or press **Esc** to return to your source. A source keeps its number when you filter the list or remove a different record. The numbers never appear in your final references.
 
 | Goal | Try this |
 | --- | --- |
@@ -51,7 +53,7 @@ An exact copy keeps the reference details, manual citation wording, reading and 
 
 Use **Legislation** for an Act. Under **Reference details → Specialty reference fields**, check the jurisdiction, country and section or subdivision. For another section of the same Act, try “Duplicate Source 4 for section 65”. The new record leaves the previous section’s text, attachments and manual citations with the original. Check the official link and supply the new section’s text if needed. Different legal pinpoints keep the same year without added letters.
 
-![A copy proposal for a new section of a fictional Act in expanded chat](../images/expanded-chat.png)
+![A copy proposal for a fictional Act in expanded chat](../images/expanded-chat.png)
 
 Select **Legal case** for a reported judgment. Check the parties, year, reporter abbreviation, volume and first page. For a neutral citation or an unusual legal format, compare the output with your Griffith guidance and use a checked manual correction if needed.
 
@@ -66,6 +68,17 @@ For MIMS, eMIMSelite or UpToDate, choose the appropriate source type. Keep updat
 - 🔵 **Optional details** groups routine import notes and lower-priority items such as journal pagination.
 
 Open the amber or blue rows when you are ready. The colours indicate review priority. Your assignment’s referencing requirements still apply.
+
+## Optional AI checks
+
+1. With ChatGPT connected, click **AI check** above the selected title or **AI check list** in **Citations & Word**.
+2. Choose **Selected source**, **Included reference list** or **All project sources**, then **Run check**. An individual source can be checked even when it is unticked.
+3. Compare each finding with the publication. Select **Open source** for a manual review or **Apply correction** when a supported correction is available. Applied changes appear in **Corrections**. Existing manual citation overrides remain in place.
+4. To check edited sources after a pause and review the list before copying, exporting or updating Word, tick **Automatically check**. Untick it to stop. It starts off each time you switch or reopen a project. An unchanged list may reuse a previous check.
+
+![Sample reference list check with a proposed publication year change](../images/ai-review.png)
+
+The check assesses the saved information. It can miss problems or suggest an incorrect change. Large checks can take several requests and count towards your plan allowance.
 
 ## Citations and Word
 
@@ -87,8 +100,9 @@ Click the refresh button beside **Research companion** to connect your own eligi
 
 | Action | Information shared |
 | --- | --- |
-| Open or save a project, organise references or make an exact copy | These actions work locally without sending the project to ChatGPT. |
+| Open or save a project, organise references or make an exact copy | These actions work locally. If you enable automatic checks, saving new or edited references can trigger the check described below. |
 | Import a DOI or URL, or choose **Find reading** | The identifier or link goes to public services such as Crossref, Europe PMC, PubMed Central and the source website. |
+| Manual or automatic reference checks | ChatGPT receives reference data, citation previews, saved import evidence, reading excerpts, project rules and year limits. This check excludes separate notes, draft, chat history and attachment files. |
 | **Fill from assignment** | ChatGPT receives the selected sheet’s extracted text or screenshot. |
 | Source chat, summaries and extraction | ChatGPT can receive the brief including the draft, rules, selected source information, notes and evidence. Chat and extraction may include recent messages. |
 | Ask about numbered sources | Chat includes a short project index, including unticked sources. Up to seven detailed records, including the selected one, share the text limit. Images come from the selected source. |
@@ -97,8 +111,8 @@ Source requests can use up to 110,000 characters of reading text and up to four 
 
 ## Back up or move a project
 
-Click **Show project folder**. Your `.refman` folder contains `project.sqlite`, `project.json`, a readable `project.txt`, attachments and previous versions. The text file updates on save and includes your notes and conversations. Keep it private.
+Click **Project folder**. Your `.refman` folder contains `project.sqlite`, `project.json`, a readable `project.txt`, attachments and previous versions. The text file updates on save and includes your notes and conversations. Keep it private.
 
-Choose **Backups & restore** to recover an earlier version. The arrow beside **Project library** can open a folder or restore a text or JSON backup into a new folder. Keep the companion attachments folder too. A standalone text export cannot reproduce missing PDFs or screenshots.
+Choose **Backups & restore** to recover an earlier version. The folder icon beside **Projects** can open a folder or restore a text or JSON backup into a new folder. Keep the companion attachments folder too. A standalone text export cannot reproduce missing PDFs or screenshots.
 
 To move to another compatible Mac, save and close Refman and copy the entire project folder. Let any sync finish before opening the other copy. Avoid editing the same synced project simultaneously.

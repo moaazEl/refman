@@ -212,4 +212,8 @@ async function request(prompt,images,schema,onProgress=()=>{},{check=status,exec
     return finalMessage;
   } finally { fs.rmSync(work, { recursive: true, force: true }); }
 }
-module.exports = { status, login, chat, assignment, configure, _test: { cleanEnv, buildPrompt, parseReply, schema, FIELDS, imageFiles, friendlyFailure, signedIn } };
+async function review(payload,onProgress,transport){
+  const reader=require('./review.cjs');
+  return request(reader.prompt(payload),[],reader.schema,onProgress,transport);
+}
+module.exports = { status, login, chat, assignment, review, configure, _test: { cleanEnv, buildPrompt, parseReply, schema, FIELDS, imageFiles, friendlyFailure, signedIn } };
